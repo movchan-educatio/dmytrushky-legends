@@ -8,6 +8,8 @@ dist/
 data/
 seed/
 .env
+токен*.txt
+token*.txt
 
 # Логи та системні файли
 *.log
