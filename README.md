@@ -31,7 +31,10 @@ dmytrushky-legends/
 
 ## Як користуватися адмінпанеллю через GitHub
 
-Адмінпанель доступна на опублікованому сайті за адресою **`/admin/`** (наприклад, `https://movchan-educatio.github.io/dmytrushky-legends/admin/`).
+Посилання на адмінпанель приховане від звичайних відвідувачів сайту. Відкрити її можна двома способами:
+
+- **Гаряча клавіша на ПК (на будь-якій сторінці сайту):** **`Ctrl + Shift + E`** (англійська розкладка) або **`Ctrl + Shift + У`** (українська розкладка) — на macOS також працює `Cmd + Shift + E` / `Cmd + Shift + У`.
+- **Пряма адреса:** `/admin/` (наприклад, `https://movchan-educatio.github.io/dmytrushky-legends/admin/`).
 
 1. Відкрийте [створення Fine-grained токена GitHub](https://github.com/settings/personal-access-tokens/new?name=Dmytrushky-Admin).
 2. У пункті **Repository access** оберіть **Only select repositories** → `dmytrushky-legends`.

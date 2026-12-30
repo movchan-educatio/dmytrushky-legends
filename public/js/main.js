@@ -519,6 +519,17 @@
 
   /* ---------- Клавіатура ---------- */
   document.addEventListener('keydown', function (e) {
+    // Прихований перехід в адмінпанель: Ctrl + Shift + E (англ.) / У (укр.)
+    if (!e.repeat && (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
+      var k = e.key ? e.key.toLowerCase() : '';
+      if (e.code === 'KeyE' || k === 'e' || k === 'у') {
+        e.preventDefault();
+        var baseMeta = document.querySelector('meta[name="site-base"]');
+        var base = baseMeta ? (baseMeta.getAttribute('content') || '') : '';
+        window.location.href = base + '/admin/';
+        return;
+      }
+    }
     if (e.key === 'Escape') {
       if (lbIsOpen()) closeLightbox();
       if (searchDrawer && !searchDrawer.hidden) { closeSearch(); if (searchToggle) searchToggle.focus(); }
