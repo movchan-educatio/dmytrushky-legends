@@ -713,7 +713,7 @@
       '    <div class="login-visual-bg" aria-hidden="true"></div>',
       '    <div class="login-visual-content">',
       '      <a class="login-brand" href="' + esc(u('/')) + '">',
-      '        <img src="' + esc(u('/img/logo.svg')) + '" width="46" height="46" alt="">',
+      '        <img src="' + esc(u('/img/logo-mark.webp')) + '" width="46" height="46" alt="">',
       '        <span><strong>Історичні легенди</strong><small>Дмитрушок</small></span>',
       '      </a>',
       '      <div class="login-quote">',
@@ -729,7 +729,7 @@
       '  </div>',
       '  <div class="login-panel">',
       '    <form class="login-card" id="ghLoginForm" novalidate>',
-      '      <img class="login-card-logo" src="' + esc(u('/img/logo.svg')) + '" width="56" height="56" alt="">',
+      '      <img class="login-card-logo" src="' + esc(u('/img/logo-mark.webp')) + '" width="56" height="56" alt="">',
       '      <h1 class="login-card-title">Вхід через GitHub</h1>',
       '      <p class="login-sub">Увійдіть за допомогою персонального токена GitHub із доступом до репозиторію <code>' + esc(state.owner + '/' + state.repo) + '</code>.</p>',
       errorMsg ? '<div class="flash flash-error" role="alert"><span>' + esc(errorMsg) + '</span></div>' : '',
@@ -816,7 +816,7 @@
       '<div class="admin-layout">',
       '  <aside class="admin-sidebar" id="adminSidebar" aria-label="Навігація адмінпанелі">',
       '    <a class="admin-brand" href="#dashboard">',
-      '      <img src="' + esc(u('/img/logo.svg')) + '" width="44" height="44" alt="">',
+      '      <img src="' + esc(u('/img/logo-mark.webp')) + '" width="44" height="44" alt="">',
       '      <span><strong>Історичні легенди</strong><small>Дмитрушок · GitHub CMS</small></span>',
       '    </a>',
       '    <nav class="admin-nav">',
@@ -931,7 +931,7 @@
       var thumbPath = (photos[0] && (photos[0].thumb || photos[0].file)) || (videos[0] && videos[0].poster) || '';
       var thumbHtml = thumbPath
         ? '<img src="' + esc(mediaImgSrc(thumbPath)) + '" onerror="this.onerror=null;this.src=\'' + esc(rawMediaUrl(thumbPath)) + '\'" alt="" width="72" height="54" loading="lazy">'
-        : '<span class="table-thumb-empty"><img src="' + esc(u('/img/logo.svg')) + '" width="28" height="28" alt=""></span>';
+        : '<span class="table-thumb-empty"><img src="' + esc(u('/img/logo-mark.webp')) + '" width="28" height="28" alt=""></span>';
 
       return [
         '<tr>',
@@ -983,7 +983,7 @@
         '<div class="table-wrap"><table class="admin-table">',
         '<thead><tr><th>Публікація</th><th>Тема</th><th>Дата</th><th class="col-media">Медіа</th><th class="col-status">Статус</th><th class="actions-col">Дії</th></tr></thead>',
         '<tbody>' + rowsHtml + '</tbody></table></div>'
-      ].join('') : '<div class="admin-empty"><img src="' + esc(u('/img/logo.svg')) + '" width="52" height="52" alt=""><h2>Публікацій не знайдено</h2><p>Спробуйте інший запит або створіть нову історію.</p><a class="btn-admin btn-admin-primary" href="#new">Нова публікація</a></div>',
+      ].join('') : '<div class="admin-empty"><img src="' + esc(u('/img/logo-mark.webp')) + '" width="52" height="52" alt=""><h2>Публікацій не знайдено</h2><p>Спробуйте інший запит або створіть нову історію.</p><a class="btn-admin btn-admin-primary" href="#new">Нова публікація</a></div>',
       '</section>',
       '<p class="admin-footnote">Усі зміни зберігаються одним комітом у репозиторій GitHub <code>' + esc(state.owner + '/' + state.repo) + '</code>, після чого GitHub Actions автоматично оновлює сайт, <code>sitemap.xml</code> та <code>rss.xml</code>.</p>'
     ].join('');
@@ -1271,7 +1271,7 @@
       var thumbPath = m.type === 'image' ? (m.thumb || m.file) : (m.poster || '');
       var thumbHtml = thumbPath
         ? '<img src="' + esc(mediaImgSrc(thumbPath)) + '" onerror="this.onerror=null;this.src=\'' + esc(rawMediaUrl(thumbPath)) + '\'" alt="" width="104" height="78" loading="lazy">'
-        : '<span class="media-thumb-noposter"><img src="' + esc(u('/img/logo.svg')) + '" width="30" height="30" alt=""></span>';
+        : '<span class="media-thumb-noposter"><img src="' + esc(u('/img/logo-mark.webp')) + '" width="30" height="30" alt=""></span>';
 
       return [
         '<div class="media-row' + (m._deleted ? ' is-deleted' : '') + '" data-media-idx="' + idx + '">',

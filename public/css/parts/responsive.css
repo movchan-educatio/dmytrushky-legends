@@ -89,7 +89,7 @@
 }
 
 @media (max-width: 520px) {
-  .brand-mark { width: 34px; height: 34px; }
+  .brand-mark { width: 40px; height: 40px; }
   .brand-top { font-size: 10px; }
   .brand-bottom { font-size: 17.5px; }
 

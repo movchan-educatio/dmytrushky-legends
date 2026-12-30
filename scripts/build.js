@@ -262,8 +262,8 @@ function build() {
   copyDir(path.join(PUBLIC_DIR, 'js'), path.join(DIST_DIR, 'js'));
   copyDir(path.join(PUBLIC_DIR, 'img'), path.join(DIST_DIR, 'img'));
   copyDir(path.join(PUBLIC_DIR, 'uploads'), path.join(DIST_DIR, 'uploads'));
-  if (fs.existsSync(path.join(PUBLIC_DIR, 'img', 'favicon.png'))) {
-    fs.copyFileSync(path.join(PUBLIC_DIR, 'img', 'favicon.png'), path.join(DIST_DIR, 'favicon.ico'));
+  if (fs.existsSync(path.join(PUBLIC_DIR, 'img', 'favicon.ico'))) {
+    fs.copyFileSync(path.join(PUBLIC_DIR, 'img', 'favicon.ico'), path.join(DIST_DIR, 'favicon.ico'));
   }
 
   // 1. Головна сторінка
@@ -725,8 +725,8 @@ function build() {
     theme_color: '#1b4637',
     lang: 'uk',
     icons: [
-      { src: u('/img/logo.png'), sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: u('/img/logo.svg'), sizes: 'any', type: 'image/svg+xml' }
+      { src: u('/img/logo-mark.png'), sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: u('/img/logo.png'), sizes: '512x512', type: 'image/png', purpose: 'any' }
     ]
   }, null, 2));
 
