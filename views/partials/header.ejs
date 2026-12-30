@@ -36,14 +36,15 @@
     </div>
   </div>
 
-  <div class="search-drawer" id="searchDrawer" hidden>
+  <div class="search-drawer" id="searchDrawer" data-index-url="<%= u('/search-index.json') %>" data-search-url="<%= u('/poshuk/') %>" data-logo-url="<%= u('/img/logo-mark.webp') %>" hidden>
     <div class="container">
       <form class="search-drawer-form" action="<%= u('/poshuk/') %>" method="get" role="search">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
         <label class="sr-only" for="headerSearchInput">Пошук по архіву</label>
-        <input id="headerSearchInput" name="q" type="search" placeholder="Школа, храм, вулиця, прізвище…" value="<%= typeof q !== 'undefined' ? q : '' %>" maxlength="80" autocomplete="off">
+        <input id="headerSearchInput" name="q" type="search" placeholder="Школа, храм, вулиця, хор, прізвище…" value="<%= typeof q !== 'undefined' ? q : '' %>" maxlength="80" autocomplete="off">
         <button class="btn btn-green btn-sm" type="submit">Шукати</button>
       </form>
+      <div class="search-live" id="headerSearchLive" aria-live="polite" hidden></div>
     </div>
   </div>
 </header>

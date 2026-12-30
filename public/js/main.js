@@ -200,6 +200,345 @@
   }
 
   /* ======================================================================
+     Пошуковий рушій (українська морфологія, нечіткий пошук, підсвічування)
+     ====================================================================== */
+  var sharedIndexPromise = null;
+
+  function getIndexUrl() {
+    var rootEl = $('#searchResultsRoot');
+    if (rootEl && rootEl.getAttribute('data-index-url')) return rootEl.getAttribute('data-index-url');
+    if (searchDrawer && searchDrawer.getAttribute('data-index-url')) return searchDrawer.getAttribute('data-index-url');
+    var baseMeta = $('meta[name="site-base"]');
+    var base = baseMeta ? (baseMeta.getAttribute('content') || '') : '';
+    return base + '/search-index.json';
+  }
+
+  function loadSharedSearchIndex() {
+    if (sharedIndexPromise) return sharedIndexPromise;
+    sharedIndexPromise = fetch(getIndexUrl())
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var list = Array.isArray(data) ? data : [];
+        return list.map(prepareSearchItem);
+      })
+      .catch(function (err) {
+        sharedIndexPromise = null;
+        throw err;
+      });
+    return sharedIndexPromise;
+  }
+
+  function normText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[’'`ʼ]/g, '')
+      .replace(/ґ/g, 'г')
+      .replace(/ё/g, 'е')
+      .replace(/[-–—]/g, ' ')
+      .replace(/[^a-zа-яіїє0-9\s]/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  var UK_ENDINGS = [
+    'івського', 'івському', 'івським', 'івських', 'івська', 'івське', 'івські', 'івський',
+    'ського', 'ському', 'ським', 'ських', 'ська', 'ське', 'ські', 'ський',
+    'ами', 'ями', 'ові', 'еві', 'єві', 'ого', 'его', 'ому', 'ему', 'ими', 'іми',
+    'ою', 'ею', 'єю', 'ов', 'ев', 'ів', 'їв', 'ей', 'ам', 'ям', 'ах', 'ях',
+    'ий', 'ій', 'им', 'ім', 'их', 'іх', 'ої', 'ій', 'ок', 'ка', 'ки', 'ку', 'кі',
+    'ти', 'ть', 'ся', 'сь', 'а', 'я', 'у', 'ю', 'о', 'е', 'є', 'и', 'і', 'ї', 'й', 'ь'
+  ];
+
+  function stemUk(word) {
+    var w = normText(word);
+    if (w.length <= 3) return w;
+    for (var i = 0; i < UK_ENDINGS.length; i++) {
+      var suf = UK_ENDINGS[i];
+      if (w.length - suf.length >= 3 && w.slice(-suf.length) === suf) {
+        return w.slice(0, -suf.length);
+      }
+    }
+    return w;
+  }
+
+  function editDistanceMax1(a, b) {
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    if (a === b) return true;
+    var i = 0, j = 0, edits = 0;
+    while (i < la && j < lb) {
+      if (a.charAt(i) === b.charAt(j)) { i++; j++; continue; }
+      edits++;
+      if (edits > 1) return false;
+      if (la > lb) i++;
+      else if (lb > la) j++;
+      else { i++; j++; }
+    }
+    if (i < la || j < lb) edits++;
+    return edits <= 1;
+  }
+
+  function tokenizeField(raw) {
+    var norm = normText(raw);
+    if (!norm) return { norm: '', words: [], stems: [] };
+    var words = norm.split(' ');
+    var stems = words.map(stemUk);
+    return { norm: norm, words: words, stems: stems };
+  }
+
+  function prepareSearchItem(item) {
+    var titleF = tokenizeField(item.title);
+    var catF = tokenizeField(item.category_name);
+    var authorF = tokenizeField((item.author_name || '') + ' ' + (item.shared_author || ''));
+    var excerptF = tokenizeField(item.excerpt);
+    var capF = tokenizeField(item.captions || '');
+    var bodyF = tokenizeField(item.text || '');
+    var dateF = tokenizeField(item.date_label || '');
+    return Object.assign({}, item, {
+      _f: {
+        title: titleF,
+        cat: catF,
+        author: authorF,
+        excerpt: excerptF,
+        cap: capF,
+        body: bodyF,
+        date: dateF
+      }
+    });
+  }
+
+  function fieldTermScore(field, term, stem, weight) {
+    if (!field || !field.norm) return 0;
+    if (field.norm.indexOf(term) !== -1) return weight;
+    if (stem.length >= 3) {
+      for (var i = 0; i < field.words.length; i++) {
+        var w = field.words[i];
+        var st = field.stems[i];
+        if (w.indexOf(stem) === 0 || st === stem) return weight * 0.85;
+      }
+    }
+    if (term.length >= 5) {
+      for (var j = 0; j < field.words.length; j++) {
+        var w2 = field.words[j];
+        if (w2.length >= 4 && editDistanceMax1(term, w2)) return weight * 0.5;
+        if (stem.length >= 4 && field.stems[j].length >= 4 && editDistanceMax1(stem, field.stems[j])) return weight * 0.45;
+      }
+    }
+    return 0;
+  }
+
+  function searchItems(items, rawQuery) {
+    var qNorm = normText(rawQuery);
+    if (!qNorm || qNorm.length < 2) return { matches: [], terms: [], stems: [], partial: false };
+    var terms = qNorm.split(' ').filter(function (w) { return w.length >= 2; });
+    if (!terms.length) terms = [qNorm];
+    var stems = terms.map(stemUk);
+
+    var fullMatches = [];
+    var partialMatches = [];
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var f = it._f;
+      var matchedCount = 0;
+      var totalScore = 0;
+
+      // Бонус за точну фразу
+      if (terms.length > 1) {
+        if (f.title.norm.indexOf(qNorm) !== -1) totalScore += 30;
+        else if (f.body.norm.indexOf(qNorm) !== -1) totalScore += 12;
+      }
+
+      for (var tIdx = 0; tIdx < terms.length; tIdx++) {
+        var t = terms[tIdx];
+        var st = stems[tIdx];
+        var s = 0;
+        s += fieldTermScore(f.title, t, st, 16);
+        s += fieldTermScore(f.cat, t, st, 8);
+        s += fieldTermScore(f.author, t, st, 7);
+        s += fieldTermScore(f.excerpt, t, st, 5);
+        s += fieldTermScore(f.cap, t, st, 4);
+        s += fieldTermScore(f.date, t, st, 4);
+        s += fieldTermScore(f.body, t, st, 2.5);
+        if (s > 0) {
+          matchedCount++;
+          totalScore += s;
+        }
+      }
+
+      if (matchedCount === terms.length && totalScore > 0) {
+        fullMatches.push({ score: totalScore, item: it });
+      } else if (matchedCount > 0 && terms.length > 1) {
+        partialMatches.push({ score: totalScore * (matchedCount / terms.length), item: it });
+      }
+    }
+
+    var sortFn = function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return String(b.item.published_at).localeCompare(String(a.item.published_at));
+    };
+    fullMatches.sort(sortFn);
+    if (fullMatches.length) {
+      return { matches: fullMatches, terms: terms, stems: stems, partial: false };
+    }
+    partialMatches.sort(sortFn);
+    return { matches: partialMatches, terms: terms, stems: stems, partial: partialMatches.length > 0 };
+  }
+
+  function highlightMatches(rawText, terms, stems) {
+    var text = String(rawText || '');
+    if (!text) return '';
+    var needles = [];
+    terms.concat(stems).forEach(function (w) {
+      if (w && w.length >= 3 && needles.indexOf(w) === -1) needles.push(w);
+    });
+    if (!needles.length && terms.length) needles = terms.slice();
+    if (!needles.length) return escapeHtml(text);
+
+    // Підсвічуємо слова, які починаються на корінь або містять запит (незалежно від апострофа)
+    var wordRe = /[A-Za-zА-Яа-яІіЇїЄєҐґ0-9’'`ʼ]+/g;
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = wordRe.exec(text)) !== null) {
+      out += escapeHtml(text.slice(last, m.index));
+      var origWord = m[0];
+      var nw = normText(origWord);
+      var hit = false;
+      for (var i = 0; i < needles.length; i++) {
+        var n = needles[i];
+        if (nw.indexOf(n) !== -1 || (n.length >= 5 && nw.length >= 4 && editDistanceMax1(n, nw))) {
+          hit = true;
+          break;
+        }
+      }
+      out += hit ? ('<mark class="search-hl">' + escapeHtml(origWord) + '</mark>') : escapeHtml(origWord);
+      last = m.index + origWord.length;
+    }
+    out += escapeHtml(text.slice(last));
+    return out;
+  }
+
+  function buildSnippet(item, terms, stems) {
+    var excerpt = item.excerpt || '';
+    var excerptNorm = normText(excerpt);
+    var inExcerpt = terms.some(function (t, i) {
+      var st = stems[i] || t;
+      return excerptNorm.indexOf(t) !== -1 || (st.length >= 3 && excerptNorm.indexOf(st) !== -1);
+    });
+    if (inExcerpt || !item.text) {
+      return highlightMatches(excerpt || (item.text || '').slice(0, 190), terms, stems);
+    }
+
+    // Шукаємо місце першого збігу в тексті статті або підписах до фото
+    var haystack = item.text + (item.captions ? ' · ' + item.captions : '');
+    var wordRe = /[A-Za-zА-Яа-яІіЇїЄєҐґ0-9’'`ʼ]+/g;
+    var hitPos = -1;
+    var m;
+    while ((m = wordRe.exec(haystack)) !== null) {
+      var nw = normText(m[0]);
+      for (var i = 0; i < terms.length; i++) {
+        var t = terms[i], st = stems[i] || t;
+        if (nw.indexOf(t) !== -1 || (st.length >= 3 && nw.indexOf(st) === 0)) {
+          hitPos = m.index;
+          break;
+        }
+      }
+      if (hitPos !== -1) break;
+    }
+    if (hitPos === -1) return highlightMatches(excerpt, terms, stems);
+
+    var start = Math.max(0, hitPos - 65);
+    var end = Math.min(haystack.length, hitPos + 145);
+    if (start > 0) {
+      var sp = haystack.indexOf(' ', start);
+      if (sp !== -1 && sp < hitPos) start = sp + 1;
+    }
+    if (end < haystack.length) {
+      var spEnd = haystack.lastIndexOf(' ', end);
+      if (spEnd > hitPos) end = spEnd;
+    }
+    var frag = (start > 0 ? '…' : '') + haystack.slice(start, end).trim() + (end < haystack.length ? '…' : '');
+    return highlightMatches(frag, terms, stems);
+  }
+
+  /* ---------- Живий пошук у шапці ---------- */
+  var headerSearchLive = $('#headerSearchLive');
+  if (searchDrawer && searchInput && headerSearchLive) {
+    var liveTimer = null;
+    var liveSelected = -1;
+    var headerLogoUrl = searchDrawer.getAttribute('data-logo-url') || '';
+    var headerSearchUrl = searchDrawer.getAttribute('data-search-url') || '/poshuk/';
+
+    function renderHeaderLive(rawQuery) {
+      var q = String(rawQuery || '').trim();
+      liveSelected = -1;
+      if (q.length < 2) {
+        headerSearchLive.hidden = true;
+        headerSearchLive.innerHTML = '';
+        return;
+      }
+      loadSharedSearchIndex().then(function (items) {
+        if (searchInput.value.trim() !== q) return;
+        var res = searchItems(items, q);
+        headerSearchLive.hidden = false;
+        if (!res.matches.length) {
+          headerSearchLive.innerHTML = '<div class="search-live-empty">За запитом «' + escapeHtml(q) + '» нічого не знайдено. Спробуйте інше слово, наприклад: храм, школа, вулиця, хор.</div>';
+          return;
+        }
+        var top = res.matches.slice(0, 6);
+        var listHtml = top.map(function (m) {
+          var p = m.item;
+          var thumb = p.cover
+            ? '<span class="search-live-thumb"><img src="' + escapeHtml(p.cover) + '" alt="" width="64" height="48"></span>'
+            : '<span class="search-live-thumb is-empty"><img src="' + escapeHtml(headerLogoUrl) + '" alt="" width="32" height="32"></span>';
+          var meta = [p.category_name, p.date_label].filter(Boolean).join(' · ');
+          return '<a class="search-live-item" href="' + escapeHtml(p.url) + '">'
+            + thumb
+            + '<span class="search-live-body">'
+            + (meta ? '<span class="search-live-meta">' + escapeHtml(meta) + '</span>' : '')
+            + '<div class="search-live-title">' + highlightMatches(p.title, res.terms, res.stems) + '</div>'
+            + '<div class="search-live-snippet">' + buildSnippet(p, res.terms, res.stems) + '</div>'
+            + '</span></a>';
+        }).join('');
+        var allHref = headerSearchUrl + '?q=' + encodeURIComponent(q);
+        var countLabel = 'Знайдено ' + res.matches.length + ' ' + pluralUk(res.matches.length, 'запис', 'записи', 'записів');
+        headerSearchLive.innerHTML = '<div class="search-live-list">' + listHtml + '</div>'
+          + '<div class="search-live-foot"><span>' + countLabel + '</span><a class="link-more" href="' + escapeHtml(allHref) + '">Усі результати →</a></div>';
+      }).catch(function () {
+        headerSearchLive.hidden = true;
+      });
+    }
+
+    searchInput.addEventListener('input', function () {
+      clearTimeout(liveTimer);
+      var val = searchInput.value;
+      liveTimer = setTimeout(function () { renderHeaderLive(val); }, 110);
+    });
+    searchInput.addEventListener('focus', function () {
+      loadSharedSearchIndex().catch(function () {});
+      if (searchInput.value.trim().length >= 2) renderHeaderLive(searchInput.value);
+    });
+    searchInput.addEventListener('keydown', function (e) {
+      if (headerSearchLive.hidden) return;
+      var links = $$('.search-live-item', headerSearchLive);
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        liveSelected = (liveSelected + 1) % links.length;
+        links.forEach(function (a, i) { a.classList.toggle('is-selected', i === liveSelected); });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        liveSelected = (liveSelected - 1 + links.length) % links.length;
+        links.forEach(function (a, i) { a.classList.toggle('is-selected', i === liveSelected); });
+      } else if (e.key === 'Enter' && liveSelected >= 0 && links[liveSelected]) {
+        e.preventDefault();
+        window.location.href = links[liveSelected].getAttribute('href');
+      }
+    });
+  }
+
+  /* ======================================================================
      Клієнтський пошук на сторінці /poshuk/
      ====================================================================== */
   var searchRoot = $('#searchResultsRoot');
@@ -208,46 +547,16 @@
     var searchPageInput = $('#searchPageInput');
     var searchHelpBlock = $('#searchHelpBlock');
     var searchDynamic = $('#searchDynamicResults');
-    var indexUrl = searchRoot.getAttribute('data-index-url');
     var logoUrl = searchRoot.getAttribute('data-logo-url');
     var storiesUrl = searchRoot.getAttribute('data-stories-url');
     var searchPageUrl = searchRoot.getAttribute('data-search-url');
-    var searchIndexCache = null;
 
-    function loadSearchIndex() {
-      if (searchIndexCache) return Promise.resolve(searchIndexCache);
-      return fetch(indexUrl)
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (data) { searchIndexCache = Array.isArray(data) ? data : []; return searchIndexCache; });
-    }
-
-    function scorePost(item, terms) {
-      var title = (item.title || '').toLowerCase();
-      var cat = (item.category_name || '').toLowerCase();
-      var author = (item.author_name || '').toLowerCase();
-      var excerpt = (item.excerpt || '').toLowerCase();
-      var body = (item.text || '').toLowerCase();
-      var total = 0;
-      for (var i = 0; i < terms.length; i++) {
-        var t = terms[i];
-        var s = 0;
-        if (title.indexOf(t) !== -1) s += 10;
-        if (cat.indexOf(t) !== -1) s += 5;
-        if (author.indexOf(t) !== -1) s += 4;
-        if (excerpt.indexOf(t) !== -1) s += 3;
-        if (body.indexOf(t) !== -1) s += 1;
-        if (s === 0) return 0;
-        total += s;
-      }
-      return total;
-    }
-
-    function renderCardHtml(p) {
+    function renderCardHtml(p, terms, stems) {
       var coverHtml = p.cover
         ? '<img src="' + escapeHtml(p.cover) + '" alt="" loading="lazy" decoding="async" width="640" height="420">'
         : '<span class="post-card-placeholder"><img src="' + escapeHtml(logoUrl) + '" width="56" height="56" alt=""></span>';
       var catHtml = p.category_name ? '<span class="post-card-cat">' + escapeHtml(p.category_name) + '</span>' : '';
-      var playHtml = p.video_count ? '<span class="post-card-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' : '';
+      var playHtml = p.video_count ? '<span class="post-card-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' : '';
       var mediaMeta = '';
       if (p.photo_count) {
         mediaMeta = '<span class="dot" aria-hidden="true"></span><span>' + p.photo_count + ' ' + pluralUk(p.photo_count, 'світлина', 'світлини', 'світлин') + '</span>';
@@ -260,8 +569,8 @@
         coverHtml, catHtml, playHtml, '</a>',
         '<div class="post-card-body">',
         '<div class="post-card-meta"><time datetime="' + escapeHtml(p.published_at) + '">' + escapeHtml(p.date_label) + '</time>' + mediaMeta + '</div>',
-        '<h3 class="post-card-title"><a href="' + escapeHtml(p.url) + '">' + escapeHtml(p.title) + '</a></h3>',
-        '<p class="post-card-excerpt">' + escapeHtml(p.excerpt) + '</p>',
+        '<h3 class="post-card-title"><a href="' + escapeHtml(p.url) + '">' + highlightMatches(p.title, terms, stems) + '</a></h3>',
+        '<p class="post-card-excerpt">' + buildSnippet(p, terms, stems) + '</p>',
         '<div class="post-card-foot">',
         '<a class="link-more" href="' + escapeHtml(p.url) + '" aria-label="Читати: ' + escapeHtml(p.title) + '">Читати <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>',
         (p.author_name && p.author_name !== 'Архів села') ? '<span class="post-card-author">' + escapeHtml(p.author_name) + '</span>' : '',
@@ -285,25 +594,17 @@
       if (searchHelpBlock) searchHelpBlock.hidden = true;
       if (searchDynamic) searchDynamic.hidden = false;
       if (q.length < 2) {
-        searchDynamic.innerHTML = '<div class="empty-state"><img src="' + escapeHtml(logoUrl) + '" width="56" height="56" alt=""><h2>Введіть хоча б два символи</h2><p>Короткі запити дають забагато збігів. Уточніть, будь ласка, пошукове слово.</p></div>';
+        searchDynamic.innerHTML = '<div class="empty-state"><img src="' + escapeHtml(logoUrl) + '" width="56" height="56" alt=""><h2>Введіть хоча б два символи</h2><p>Уточніть пошукове слово — наприклад, «храм», «школа» або прізвище.</p></div>';
         return;
       }
-      var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-      loadSearchIndex().then(function (items) {
-        var matches = [];
-        for (var i = 0; i < items.length; i++) {
-          var score = scorePost(items[i], terms);
-          if (score > 0) matches.push({ score: score, item: items[i] });
-        }
-        matches.sort(function (a, b) {
-          if (b.score !== a.score) return b.score - a.score;
-          return String(b.item.published_at).localeCompare(String(a.item.published_at));
-        });
-        var summary = '<div class="search-summary"><p>За запитом <strong>«' + escapeHtml(q) + '»</strong> знайдено <strong>' + matches.length + '</strong> ' + pluralUk(matches.length, 'публікацію', 'публікації', 'публікацій') + '.</p><a class="link-inline" href="' + escapeHtml(searchPageUrl) + '" id="searchResetLink">Скинути пошук</a></div>';
-        if (matches.length) {
-          searchDynamic.innerHTML = summary + '<div class="post-grid archive-grid">' + matches.map(function (m) { return renderCardHtml(m.item); }).join('') + '</div>';
+      loadSharedSearchIndex().then(function (items) {
+        var res = searchItems(items, q);
+        var partialNote = res.partial ? ' (частковий збіг)' : '';
+        var summary = '<div class="search-summary"><p>За запитом <strong>«' + escapeHtml(q) + '»</strong> знайдено <strong>' + res.matches.length + '</strong> ' + pluralUk(res.matches.length, 'запис', 'записи', 'записів') + partialNote + '.</p><a class="link-inline" href="' + escapeHtml(searchPageUrl) + '" id="searchResetLink">Скинути пошук</a></div>';
+        if (res.matches.length) {
+          searchDynamic.innerHTML = summary + '<div class="post-grid archive-grid">' + res.matches.map(function (m) { return renderCardHtml(m.item, res.terms, res.stems); }).join('') + '</div>';
         } else {
-          searchDynamic.innerHTML = summary + '<div class="empty-state"><img src="' + escapeHtml(logoUrl) + '" width="56" height="56" alt=""><h2>Нічого не знайдено</h2><p>Спробуйте коротший запит або інше слово. Наприклад, «храм», «школа», «хор» чи «вулиця».</p><a class="btn btn-green" href="' + escapeHtml(storiesUrl) + '">Переглянути всі історії</a></div>';
+          searchDynamic.innerHTML = summary + '<div class="empty-state"><img src="' + escapeHtml(logoUrl) + '" width="56" height="56" alt=""><h2>Нічого не знайдено</h2><p>Спробуйте інше слово або форму запиту — наприклад, «храм», «школа», «хор» чи «вулиця».</p><a class="btn btn-green" href="' + escapeHtml(storiesUrl) + '">Переглянути всі історії</a></div>';
         }
         var reset = $('#searchResetLink', searchDynamic);
         if (reset) {
@@ -327,7 +628,7 @@
       searchPageInput.addEventListener('input', function () {
         clearTimeout(debounceTimer);
         var val = searchPageInput.value;
-        debounceTimer = setTimeout(function () { runSearch(val, true); }, 180);
+        debounceTimer = setTimeout(function () { runSearch(val, true); }, 140);
       });
     }
     $$('[data-search-chip]').forEach(function (chip) {

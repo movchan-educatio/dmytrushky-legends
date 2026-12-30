@@ -259,6 +259,14 @@ function build() {
 
   // Копіюємо статичні ресурси
   copyDir(path.join(PUBLIC_DIR, 'css'), path.join(DIST_DIR, 'css'));
+  // Додаємо ?v= до @import у зібраних style.css та admin.css, щоб кеш оновлювався миттєво
+  for (const agg of ['style.css', 'admin.css']) {
+    const aggPath = path.join(DIST_DIR, 'css', agg);
+    if (fs.existsSync(aggPath)) {
+      const css = fs.readFileSync(aggPath, 'utf8').replace(/url\("([^"]+\.css)"\)/g, `url("$1?v=${assetVersion}")`);
+      fs.writeFileSync(aggPath, css, 'utf8');
+    }
+  }
   copyDir(path.join(PUBLIC_DIR, 'js'), path.join(DIST_DIR, 'js'));
   copyDir(path.join(PUBLIC_DIR, 'img'), path.join(DIST_DIR, 'img'));
   copyDir(path.join(PUBLIC_DIR, 'uploads'), path.join(DIST_DIR, 'uploads'));
@@ -611,9 +619,11 @@ function build() {
     title: p.title,
     excerpt: p.excerpt,
     text: h.stripHtml(p.content_html),
+    captions: (p.media || []).map((m) => [m.caption, m.alt].filter(Boolean).join(' ')).filter(Boolean).join(' · '),
     category_name: p.category_name,
     category_slug: p.category_slug,
     author_name: p.author_name || '',
+    shared_author: p.shared_author || '',
     published_at: p.published_at,
     date_label: h.formatDate(p.published_at),
     reading_minutes: p.reading_minutes,
