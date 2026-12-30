@@ -61,6 +61,7 @@
   .video-feature-media video { max-height: 460px; }
 
   .about-story-grid { grid-template-columns: 1fr; gap: 28px; }
+  .share-layout { grid-template-columns: 1fr; gap: 24px; }
 }
 
 @media (max-width: 720px) {
@@ -82,6 +83,9 @@
   .post-nav-grid { grid-template-columns: 1fr; }
 
   .search-topics { grid-template-columns: 1fr; }
+  .share-card { padding: 22px 18px; }
+  .share-row-2 { grid-template-columns: 1fr; }
+  .share-photo-list { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 38px; padding-bottom: 30px; gap: 26px 20px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 6px; }
   .village-note { padding: 22px; }

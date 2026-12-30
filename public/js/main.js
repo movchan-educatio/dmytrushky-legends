@@ -875,4 +875,84 @@
     if (searchDrawer.contains(e.target) || (searchToggle && searchToggle.contains(e.target))) return;
     closeSearch();
   });
+
+  /* ---------- Лічильник унікальних відвідувачів ---------- */
+  (function initUniqueVisitorCounter() {
+    var wraps = $$('[data-visitor-wrap]');
+    if (!wraps.length) return;
+
+    var nsMeta = document.querySelector('meta[name="visitor-counter-ns"]');
+    var ns = (nsMeta && nsMeta.getAttribute('content') ? nsMeta.getAttribute('content').trim() : '') || 'movchan-educatio-dmytrushky-legends';
+    var key = 'unique-visitors';
+    var lsFlag = 'dmytrushky_uv_v1';
+    var cookieFlag = 'dmytrushky_uv_v1';
+    var cacheKey = 'dmytrushky_uv_val_v1';
+
+    function formatUkNum(n) {
+      try { return Number(n).toLocaleString('uk-UA'); } catch (e) { return String(n); }
+    }
+
+    function renderCount(val) {
+      var n = Math.max(0, Math.floor(Number(val) || 0));
+      var formatted = formatUkNum(n);
+      var verb = pluralUk(n, 'сайт відвідав', 'сайт відвідали', 'сайт відвідали');
+      var word = pluralUk(n, 'унікальний відвідувач', 'унікальні відвідувачі', 'унікальних відвідувачів');
+      wraps.forEach(function (wrap) {
+        var cEl = wrap.querySelector('[data-visitor-count]');
+        var vEl = wrap.querySelector('[data-visitor-verb]');
+        var wEl = wrap.querySelector('[data-visitor-word]');
+        if (cEl) cEl.textContent = formatted;
+        if (vEl) vEl.textContent = verb;
+        if (wEl) wEl.textContent = word;
+        wrap.hidden = false;
+      });
+    }
+
+    function hasCookie(name) {
+      return document.cookie.split(';').some(function (part) {
+        return part.trim().indexOf(name + '=') === 0;
+      });
+    }
+
+    function isCounted() {
+      var lsOk = false;
+      try { lsOk = window.localStorage && localStorage.getItem(lsFlag) === '1'; } catch (e) {}
+      return lsOk || hasCookie(cookieFlag);
+    }
+
+    function markCounted() {
+      try { if (window.localStorage) localStorage.setItem(lsFlag, '1'); } catch (e) {}
+      try { document.cookie = cookieFlag + '=1; path=/; max-age=31536000; SameSite=Lax'; } catch (e) {}
+    }
+
+    // Миттєво показуємо кешоване значення з поточної сесії, щоб не мигало при переходах
+    try {
+      var cached = window.sessionStorage && sessionStorage.getItem(cacheKey);
+      if (cached !== null && cached !== '' && !isNaN(Number(cached))) {
+        renderCount(Number(cached));
+      }
+    } catch (e) {}
+
+    var host = window.location.hostname || '';
+    var isLocal = window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '::1';
+    var alreadyVisited = isCounted();
+    var action = (!isLocal && !alreadyVisited) ? 'hit' : 'get';
+    var endpoint = 'https://abacus.jasoncameron.dev/' + action + '/' + encodeURIComponent(ns) + '/' + encodeURIComponent(key);
+
+    fetch(endpoint, { method: 'GET', mode: 'cors', cache: 'no-store' })
+      .then(function (resp) {
+        if (resp.status === 404 && action === 'get') return { value: 0 };
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data.value !== 'number') return;
+        if (action === 'hit') markCounted();
+        try { if (window.sessionStorage) sessionStorage.setItem(cacheKey, String(data.value)); } catch (e) {}
+        renderCount(data.value);
+      })
+      .catch(function () {
+        // Якщо сервіс тимчасово недоступний — блок залишається акуратно прихованим (або показує кеш сесії)
+      });
+  })();
 })();

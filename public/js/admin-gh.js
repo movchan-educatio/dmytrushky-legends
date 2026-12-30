@@ -11,6 +11,7 @@
     branch: 'main',
     basePath: '',
     siteUrl: '',
+    visitorCounterNamespace: 'movchan-educatio-dmytrushky-legends',
     dataPath: 'content/data.json',
     mediaDir: 'public/uploads/media'
   }, window.__ADMIN_CONFIG__ || {});
@@ -33,6 +34,7 @@
     flash: null,
     filterStatus: 'all',
     filterQuery: '',
+    uniqueVisitors: null,
     deployStatus: null, // { kind: 'running'|'success'|'error', text, url }
     deployTimer: null,
     // Стан редактора
@@ -966,6 +968,7 @@
       '  <div class="stat-card"><span class="stat-card-icon stat-icon-red"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5.5" width="12.5" height="13" rx="2.4"/><path d="m15.5 10 5.5-3.2v10.4L15.5 14"/></svg></span><span class="stat-card-text"><strong>' + st.videos + '</strong><span>відеоматеріали</span></span></div>',
       '  <div class="stat-card"><span class="stat-card-icon stat-icon-slate"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7.5h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-11Z"/><path d="M4 7.5 6.5 4h11L20 7.5"/><path d="M9 11.5h6"/></svg></span><span class="stat-card-text"><strong>' + st.drafts + '</strong><span>' + plural(st.drafts, 'чернетка', 'чернетки', 'чернеток') + '</span></span></div>',
       '  <div class="stat-card"><span class="stat-card-icon stat-icon-slate"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="stat-card-text"><strong>' + st.categories + '</strong><span>тем архіву</span></span></div>',
+      '  <div class="stat-card"><span class="stat-card-icon stat-icon-blue"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="stat-card-text"><strong id="adminVisitorCount">' + (state.uniqueVisitors === null ? '…' : esc(Number(state.uniqueVisitors).toLocaleString('uk-UA'))) + '</strong><span id="adminVisitorWord">' + (state.uniqueVisitors === null ? 'унікальних відвідувачів' : plural(state.uniqueVisitors, 'унікальний відвідувач', 'унікальні відвідувачі', 'унікальних відвідувачів')) + '</span></span></div>',
       '</section>',
       '<section class="panel">',
       '  <div class="panel-head">',
@@ -1023,6 +1026,7 @@
         refreshBtn.textContent = 'Оновлюємо…';
         try {
           await reloadDataFromGitHub();
+          loadAdminVisitorCount(true);
           setFlash('ok', 'Дані синхронізовано з GitHub.');
           renderDashboard();
         } catch (err) {
@@ -1031,6 +1035,34 @@
         }
       });
     }
+
+    loadAdminVisitorCount(false);
+  }
+
+  function loadAdminVisitorCount(force) {
+    if (!force && state.uniqueVisitors !== null) return;
+    var ns = (state.data && state.data.settings && state.data.settings.visitorCounterNamespace)
+      || CFG.visitorCounterNamespace
+      || (state.owner + '-' + state.repo);
+    var url = 'https://abacus.jasoncameron.dev/get/' + encodeURIComponent(ns) + '/unique-visitors';
+    fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store' })
+      .then(function (resp) {
+        if (resp.status === 404) return { value: 0 };
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data.value !== 'number') return;
+        state.uniqueVisitors = Math.max(0, Math.floor(data.value));
+        var cEl = document.getElementById('adminVisitorCount');
+        var wEl = document.getElementById('adminVisitorWord');
+        if (cEl) cEl.textContent = state.uniqueVisitors.toLocaleString('uk-UA');
+        if (wEl) wEl.textContent = plural(state.uniqueVisitors, 'унікальний відвідувач', 'унікальні відвідувачі', 'унікальних відвідувачів');
+      })
+      .catch(function () {
+        var cEl = document.getElementById('adminVisitorCount');
+        if (cEl && state.uniqueVisitors === null) cEl.textContent = '—';
+      });
   }
 
   /* ======================================================================
@@ -1764,6 +1796,7 @@
       '      <label class="field"><span class="field-label">Канонічна адреса сайту (SITE_URL)</span><input class="input" id="setSiteUrl" type="url" value="' + esc(s.siteUrl || '') + '" placeholder="Залиште порожнім для стандартного GitHub Pages URL"><span class="field-hint">Вкажіть лише якщо підключаєте власний домен (наприклад, <code>https://dmytrushky.ua</code>).</span></label>',
       '      <label class="field"><span class="field-label">Код верифікації Google Search Console</span><input class="input" id="setGoogleVerif" value="' + esc(s.googleVerification || '') + '" placeholder="Значення атрибута content з мета-тега Google"><span class="field-hint">Додасть <code>&lt;meta name="google-site-verification"&gt;</code> на всі сторінки сайту.</span></label>',
       '      <label class="field"><span class="field-label">Google Analytics ID (опціонально)</span><input class="input" id="setGaId" value="' + esc(s.googleAnalyticsId || '') + '" placeholder="G-XXXXXXXXXX"></label>',
+      '      <label class="field"><span class="field-label">URL приймача історій від відвідувачів (Google Apps Script)</span><input class="input" id="setSubmissionEndpoint" type="url" value="' + esc(s.submissionEndpoint || '') + '" placeholder="https://script.google.com/macros/s/…/exec"><span class="field-hint">Адреса розгорнутого вебдодатка зі скрипту <code>scripts/google-apps-script.gs</code>, який зберігає надіслані фото й тексти на ваш Google Диск і надсилає лист на Gmail.</span></label>',
       '      <button class="btn-admin btn-admin-primary" type="submit" id="saveSettingsBtn">Зберегти налаштування у GitHub</button>',
       '      <div class="gh-progress" id="saveProgress" hidden><span id="saveProgressText">Зберігаємо…</span><div class="gh-progress-track"><div class="gh-progress-fill" id="saveProgressFill"></div></div></div>',
       '    </form>',
@@ -1815,7 +1848,8 @@
           siteDescription: document.getElementById('setDesc').value.trim(),
           siteUrl: document.getElementById('setSiteUrl').value.trim().replace(/\/+$/, ''),
           googleVerification: document.getElementById('setGoogleVerif').value.trim(),
-          googleAnalyticsId: document.getElementById('setGaId').value.trim()
+          googleAnalyticsId: document.getElementById('setGaId').value.trim(),
+          submissionEndpoint: document.getElementById('setSubmissionEndpoint').value.trim()
         });
         await commitChanges({
           message: 'Оновлено налаштування сайту та SEO',

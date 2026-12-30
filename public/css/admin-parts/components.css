@@ -43,7 +43,7 @@
 /* ---------- Статистика ---------- */
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 22px;
 }
@@ -70,6 +70,7 @@
 .stat-icon-gold { background: var(--a-gold-soft); color: var(--a-gold-dark); }
 .stat-icon-red { background: var(--a-red-soft); color: var(--a-red); }
 .stat-icon-slate { background: #edf0f3; color: #4b5c6b; }
+.stat-icon-blue { background: #e8f1f6; color: #1d5776; }
 .stat-card-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .stat-card-text strong {
   font-family: var(--a-display);

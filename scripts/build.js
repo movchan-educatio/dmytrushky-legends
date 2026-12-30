@@ -82,6 +82,8 @@ function build() {
     siteUrl,
     googleVerification: process.env.GOOGLE_SITE_VERIFICATION || settings.googleVerification || '',
     googleAnalyticsId: process.env.GA_MEASUREMENT_ID || settings.googleAnalyticsId || '',
+    visitorCounterNamespace: settings.visitorCounterNamespace || `${githubOwner}-${githubRepo}`,
+    submissionEndpoint: process.env.SUBMISSION_ENDPOINT || settings.submissionEndpoint || '',
     githubOwner,
     githubRepo,
     githubBranch
@@ -598,6 +600,27 @@ function build() {
     bodyClass: 'page-about'
   }));
 
+  // 7б. Поділитися історією (/podilytysya/)
+  writeOut('podilytysya/index.html', renderTemplate('share', {
+    ...baseLocals('/podilytysya/', {
+      title: `Поділитися історією та фото — ${site.siteName}`,
+      description: 'Надішліть свої спогади та старі світлини села Дмитрушки до народного архіву «Історичні легенди Дмитрушок» — без реєстрації.',
+      canonical: abs('/podilytysya/')
+    }, [
+      {
+        '@type': 'WebPage',
+        name: 'Поділитися історією та світлинами',
+        url: abs('/podilytysya/'),
+        inLanguage: 'uk-UA',
+        isPartOf: { '@id': `${siteUrl}/#website` }
+      },
+      breadcrumbSchema([{ name: 'Головна', path: '/' }, { name: 'Поділитися історією', path: '/podilytysya/' }])
+    ]),
+    pageTitle: 'Поділитися історією',
+    categories,
+    bodyClass: 'page-share'
+  }));
+
   // 8. Пошук (/poshuk/) + search-index.json
   writeOut('poshuk/index.html', renderTemplate('search', {
     ...baseLocals('/poshuk/', {
@@ -660,6 +683,7 @@ function build() {
         branch: githubBranch,
         basePath,
         siteUrl,
+        visitorCounterNamespace: site.visitorCounterNamespace,
         dataPath: 'content/data.json',
         mediaDir: 'public/uploads/media'
       }
@@ -678,6 +702,7 @@ function build() {
   for (let p = 2; p <= galleryPages; p++) addUrl(abs(`/svitlyny/page/${p}/`), latestDate, 'monthly', '0.5');
   addUrl(abs('/videos/'), latestDate, 'monthly', '0.6');
   addUrl(abs('/pro-selo/'), latestDate, 'monthly', '0.6');
+  addUrl(abs('/podilytysya/'), latestDate, 'monthly', '0.7');
   for (const c of categories) {
     const catPosts = publishedPosts.filter((p) => p.category_slug === c.slug);
     const last = catPosts[0] ? (catPosts[0].updated_at || catPosts[0].published_at) : latestDate;

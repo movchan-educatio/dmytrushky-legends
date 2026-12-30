@@ -65,8 +65,9 @@
       </div>
 
       <div class="archive-ledger">
-        <p>В архіві зібрано <strong><%= stats.posts %></strong> <%= h.plural(stats.posts, 'історію', 'історії', 'історій') %>, <strong><%= stats.photos %></strong> <%= h.plural(stats.photos, 'світлину', 'світлини', 'світлин') %> та <strong><%= stats.videos %></strong> відео у <%= categories.length %> темах.</p>
+        <p>В архіві зібрано <strong><%= stats.posts %></strong> <%= h.plural(stats.posts, 'історію', 'історії', 'історій') %>, <strong><%= stats.photos %></strong> <%= h.plural(stats.photos, 'світлину', 'світлини', 'світлин') %> та <strong><%= stats.videos %></strong> відео у <%= categories.length %> темах<span class="archive-visitors" data-visitor-wrap hidden> · <span data-visitor-verb>сайт відвідали</span> <strong data-visitor-count>—</strong> <span data-visitor-word>унікальних відвідувачів</span></span>.</p>
         <div class="archive-ledger-links">
+          <a class="link-inline" href="<%= u('/podilytysya/') %>">Поділитися історією</a>
           <a class="link-inline" href="<%= u('/poshuk/') %>">Пошук за словом чи прізвищем</a>
           <a class="link-inline" href="<%= u('/svitlyny/') %>">Увесь фотоархів</a>
         </div>
@@ -210,8 +211,8 @@
           <p>Дмитрушки — село в Уманському районі на Черкащині. У записах цього архіву зберігається пам’ять про Петро-Павлівський храм, історія якого сягає 1768 року, про школу, що відкрила двері 23 лютого 1971 року, про народні назви кутків — Капкас і «ленії» — та про людей, чиї обличчя залишилися на старих фотокартках.</p>
           <p>Усе зібране тут відкрите для односельців, випускників, дослідників родоводу й кожного, кому близька Уманщина.</p>
           <div class="village-note-actions">
-            <a class="btn btn-green" href="<%= u('/pro-selo/') %>">Детальніше про село</a>
-            <a class="link-more" href="<%= u('/istories/') %>">Перейти до всіх записів →</a>
+            <a class="btn btn-green" href="<%= u('/podilytysya/') %>">Поділитися історією та фото</a>
+            <a class="btn btn-ghost" href="<%= u('/pro-selo/') %>">Детальніше про село</a>
           </div>
         </div>
         <% if (aboutHero && aboutHero.cover) { %>

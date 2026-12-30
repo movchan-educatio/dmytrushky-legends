@@ -330,6 +330,16 @@ mark.search-hl {
   font-size: 13px;
   color: rgba(246, 241, 231, .56);
 }
+.footer-visitors {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(246, 241, 231, .76);
+  font-variant-numeric: tabular-nums;
+}
+.footer-visitors[hidden] { display: none; }
+.footer-visitors svg { color: var(--ochre-bright); flex-shrink: 0; }
+.footer-visitors strong { color: #f6f1e7; font-weight: 700; }
 .footer-loc { color: rgba(246, 241, 231, .48); }
 
 .to-top {

@@ -287,3 +287,310 @@
   color: var(--ink);
 }
 .error-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Сторінка «Поділитися історією» ---------- */
+.share-section { padding-top: 34px; padding-bottom: 76px; }
+.share-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, .72fr);
+  gap: 32px;
+  align-items: start;
+}
+.share-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 15px 18px;
+  background: #fdf6e6;
+  border: 1px solid #e7d2a3;
+  border-left: 3px solid var(--ochre-dark);
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.share-notice strong { color: var(--ink); }
+
+.share-card {
+  padding: 30px 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.share-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.share-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.share-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.share-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.share-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.share-label .req { color: #a43b2a; }
+.share-label .opt { font-weight: 500; color: var(--muted); font-size: 13px; }
+.share-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  transition: border-color .18s, background-color .18s;
+}
+.share-input:focus {
+  outline: none;
+  border-color: var(--green);
+  background: #fff;
+}
+.share-textarea {
+  resize: vertical;
+  min-height: 150px;
+  line-height: 1.65;
+}
+.share-hint {
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.share-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.share-check input {
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  accent-color: var(--green);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.share-consent {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.share-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 26px 20px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink-2);
+  transition: border-color .18s, background-color .18s;
+}
+.share-dropzone svg { color: var(--ochre-dark); }
+.share-dropzone p { font-size: 14.5px; line-height: 1.5; margin: 0; }
+.share-dropzone.is-dragover {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.share-drop-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.share-photo-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.share-photo-list[hidden] { display: none; }
+.share-photo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.share-photo-thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--paper-2);
+}
+.share-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.share-photo-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(18, 26, 20, .78);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.share-photo-remove:hover { background: #a43b2a; }
+.share-photo-caption {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+}
+.share-photo-caption:focus { outline: none; border-color: var(--green); }
+
+.share-alert {
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.share-alert-error {
+  background: #fdf0ed;
+  border: 1px solid #ecc4b9;
+  color: #8a2f1c;
+}
+
+.share-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.share-progress[hidden] { display: none; }
+.share-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green-deep);
+}
+.share-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.share-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--green);
+  transition: width .25s ease;
+}
+
+.share-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding-top: 4px;
+}
+.share-submit-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.share-success {
+  text-align: left;
+}
+.share-success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green-deep);
+}
+.share-success h2 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.24;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.share-success p {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  margin-bottom: 22px;
+}
+.share-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.share-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.share-side-card {
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.share-side-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.share-tips,
+.share-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.share-tips { list-style: disc; }
+.share-steps { list-style: decimal; }

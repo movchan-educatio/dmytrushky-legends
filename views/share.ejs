@@ -1,0 +1,166 @@
+<%- include('partials/head') %>
+<body class="<%= bodyClass %>">
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+        <a href="<%= u('/') %>">Головна</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Поділитися історією</span>
+      </nav>
+      <h1 class="page-title">Поділитися історією та світлинами</h1>
+      <p class="page-lead">Маєте старі фотокартки з сімейного альбому, спогади про дмитрушківську школу, храм, кутки села чи односельців? Надішліть їх сюди — без реєстрації. Після перегляду ми дбайливо додамо матеріал до архіву.</p>
+    </div>
+  </section>
+
+  <section class="section share-section">
+    <div class="container share-layout">
+      <div class="share-main">
+        <% if (!site.submissionEndpoint) { %>
+        <div class="share-notice" role="status">
+          <strong>Приймач форм ще підключається.</strong>
+          <span>Щойно редактор підключить папку Google Диска в налаштуваннях адмінпанелі, форма почне приймати історії та світлини автоматично.</span>
+        </div>
+        <% } %>
+
+        <div class="share-card" id="shareFormCard">
+          <form class="share-form" id="shareForm" data-endpoint="<%= site.submissionEndpoint || '' %>" novalidate>
+            <!-- Антиспам-поле для ботів -->
+            <div class="share-hp" aria-hidden="true">
+              <label for="shareWebsite">Вебсайт</label>
+              <input id="shareWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="share-row-2">
+              <div class="share-field">
+                <label class="share-label" for="shareAuthor">Ваше ім’я та прізвище <span class="req" aria-hidden="true">*</span></label>
+                <input class="share-input" id="shareAuthor" name="authorName" type="text" maxlength="100" required placeholder="Наприклад: Олена Ковальчук">
+              </div>
+
+              <div class="share-field">
+                <label class="share-label" for="shareContact">Контакт для зв’язку <span class="opt">(необов’язково)</span></label>
+                <input class="share-input" id="shareContact" name="contact" type="text" maxlength="120" placeholder="Телефон, Viber, Telegram або e-mail">
+                <span class="share-hint">На сайті не публікується — лише якщо треба уточнити дату чи підпис до фото.</span>
+              </div>
+            </div>
+
+            <label class="share-check">
+              <input id="shareAnonymous" name="anonymous" type="checkbox">
+              <span>Не вказувати моє ім’я публічно на сайті (опублікувати від імені «Односелець»)</span>
+            </label>
+
+            <div class="share-row-2">
+              <div class="share-field">
+                <label class="share-label" for="shareCategory">Тема архіву</label>
+                <select class="share-input share-select" id="shareCategory" name="category">
+                  <% (categories || []).forEach(function (c) { %>
+                    <option value="<%= c.name %>"><%= c.name %></option>
+                  <% }); %>
+                  <option value="Інше / на розсуд редактора">Інше / на розсуд редактора</option>
+                </select>
+              </div>
+
+              <div class="share-field">
+                <label class="share-label" for="sharePeriod">Приблизний рік чи період <span class="opt">(необов’язково)</span></label>
+                <input class="share-input" id="sharePeriod" name="period" type="text" maxlength="80" placeholder="Наприклад: 1978 рік або 1960-ті">
+              </div>
+            </div>
+
+            <div class="share-field">
+              <label class="share-label" for="shareTitle">Заголовок або коротко про що запис <span class="req" aria-hidden="true">*</span></label>
+              <input class="share-input" id="shareTitle" name="title" type="text" maxlength="160" required placeholder="Наприклад: Випуск 1978 року в Дмитрушківській школі">
+            </div>
+
+            <div class="share-field">
+              <label class="share-label" for="shareStory">Текст історії, спогад або опис світлин</label>
+              <textarea class="share-input share-textarea" id="shareStory" name="story" rows="7" maxlength="15000" placeholder="Розкажіть усе, що пам’ятаєте: хто на фото, де це відбувалося, які прізвища чи історії пов’язані з цим місцем…"></textarea>
+              <span class="share-hint">Можна написати своїми словами — перед публікацією редактор охайно оформить текст. Якщо ви ділитеся переважно фотографіями, достатньо короткого опису.</span>
+            </div>
+
+            <div class="share-field">
+              <span class="share-label">Світлини <span class="opt">(до 8 фото, автоматично стискаються перед відправкою)</span></span>
+              <div class="share-dropzone" id="shareDropzone">
+                <input class="sr-only" id="sharePhotosInput" type="file" accept="image/*" multiple>
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 16-4.5-4.5L7 19"/></svg>
+                <p><strong>Оберіть світлини з телефону чи комп’ютера</strong> або перетягніть їх сюди</p>
+                <label class="btn btn-ghost btn-sm" for="sharePhotosInput">Обрати фото</label>
+                <span class="share-drop-meta" id="sharePhotoCounter">Додано 0 з 8 світлин</span>
+              </div>
+              <div class="share-photo-list" id="sharePhotoList" hidden></div>
+            </div>
+
+            <label class="share-check share-consent">
+              <input id="shareConsent" name="consent" type="checkbox" required>
+              <span>Я не заперечую проти публікації надісланих матеріалів на сайті-архіві «<%= site.siteName %>».</span>
+            </label>
+
+            <div class="share-alert share-alert-error" id="shareError" role="alert" hidden></div>
+
+            <div class="share-progress" id="shareProgress" hidden>
+              <div class="share-progress-head">
+                <span id="shareProgressLabel">Підготовка…</span>
+                <span id="shareProgressPct">0%</span>
+              </div>
+              <div class="share-progress-track">
+                <div class="share-progress-bar" id="shareProgressBar"></div>
+              </div>
+            </div>
+
+            <div class="share-submit-row">
+              <button class="btn btn-green" id="shareSubmitBtn" type="submit"<%= !site.submissionEndpoint ? ' disabled' : '' %>>
+                Надіслати історію в архів
+              </button>
+              <span class="share-submit-note">Без реєстрації · з’явиться на сайті після перегляду</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="share-card share-success" id="shareSuccess" hidden>
+          <div class="share-success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2>Дякуємо за ваш внесок в історію Дмитрушок!</h2>
+          <p id="shareSuccessText">Вашу історію отримано. Редактор архіву перегляне матеріали, за потреби уточнить деталі та додасть публікацію на сайт.</p>
+          <div class="share-success-actions">
+            <button class="btn btn-green" id="shareAnotherBtn" type="button">Надіслати ще одну історію</button>
+            <a class="btn btn-ghost" href="<%= u('/istories/') %>">Читати архів</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="share-aside" aria-label="Поради щодо надсилання матеріалів">
+        <div class="share-side-card">
+          <h2>Що найцінніше для архіву</h2>
+          <ul class="share-tips">
+            <li>Старі й сучасні світлини зі школи, весіль, свят, хору, толоки чи буденного життя на вулицях Дмитрушок.</li>
+            <li>Спогади про вчителів, односельців, майстрів, родини та давні назви кутків села.</li>
+            <li>Навіть одна фотокартка з коротким підписом «хто на ній і приблизний рік» — уже безцінна згадка.</li>
+          </ul>
+        </div>
+
+        <div class="share-side-card">
+          <h2>Як краще перезняти паперове фото на телефон</h2>
+          <ul class="share-tips">
+            <li>Покладіть світлину біля вікна при денному світлі та вимкніть спалах, щоб не було білих відблисків.</li>
+            <li>Тримайте телефон рівно над фотокарткою — не під кутом.</li>
+            <li>Якщо на звороті є дата або підпис олівцем, можна сфотографувати й зворотний бік.</li>
+          </ul>
+        </div>
+
+        <div class="share-side-card">
+          <h2>Що відбувається далі</h2>
+          <ol class="share-steps">
+            <li>Текст і фото передаються редактору архіву.</li>
+            <li>Ми перевіряємо якість зображень та охайно оформлюємо допис.</li>
+            <li>Історія публікується у відповідній темі з вашим ім’ям (або анонімно — за вашим бажанням).</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script src="<%= asset('/js/share.js') %>" defer></script>
+<%- include('partials/footer') %>
