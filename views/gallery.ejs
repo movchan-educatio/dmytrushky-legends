@@ -1,0 +1,95 @@
+<%- include('partials/head') %>
+<body class="<%= bodyClass %>">
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+        <a href="<%= u('/') %>">Головна</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Світлини</span>
+      </nav>
+      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Фотоархів</p>
+      <h1 class="page-title">Світлини Дмитрушок</h1>
+      <p class="page-lead">Обличчя односельців, шкільні роки, храм, вулиці й свята — <strong><%= total %></strong> <%= h.plural(total, 'світлина', 'світлини', 'світлин') %> з історії села Дмитрушки.</p>
+      <div class="page-hero-meta">
+        <span>Сторінка <strong><%= page %></strong> з <strong><%= pages %></strong></span>
+        <span class="dot" aria-hidden="true"></span>
+        <a class="link-inline" href="<%= u('/istories/') %>">Повернутися до історій</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section gallery-section">
+    <div class="container">
+      <div class="gallery-grid">
+        <% images.forEach(function (m) { %>
+          <figure class="gallery-card reveal">
+            <a class="gallery-card-media"
+               href="<%= u(m.file) %>"
+               data-lightbox
+               data-full="<%= u(m.file) %>"
+               data-thumb="<%= u(m.thumb) %>"
+               data-title="<%= m.post_title %>"
+               data-caption="<%= m.caption || '' %>"
+               data-post="<%= u('/istoria/' + m.post_slug + '/') %>"
+               aria-label="Відкрити світлину: <%= m.alt || m.post_title %>">
+              <img src="<%= u(m.thumb) %>" alt="<%= m.alt || m.post_title %>" loading="lazy" decoding="async" width="640" height="480">
+              <span class="photo-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/><path d="m20 20-3.6-3.6"/></svg>
+              </span>
+            </a>
+            <figcaption class="gallery-card-info">
+              <span class="gallery-card-cat"><%= m.category_name || 'Світлини' %></span>
+              <a class="gallery-card-title" href="<%= u('/istoria/' + m.post_slug + '/') %>"><%= m.post_title %></a>
+              <span class="gallery-card-date"><%= h.formatDate(m.post_date) %></span>
+            </figcaption>
+          </figure>
+        <% }); %>
+      </div>
+
+      <% if (pages > 1) { %>
+        <% const pageHref = function (n) { return n <= 1 ? u('/svitlyny/') : u('/svitlyny/page/' + n + '/'); }; %>
+        <nav class="pagination" aria-label="Сторінки галереї">
+          <% if (page > 1) { %>
+            <a class="page-btn page-arrow" href="<%= pageHref(page - 1) %>" rel="prev" aria-label="Попередня сторінка">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+              <span>Назад</span>
+            </a>
+          <% } else { %><span class="page-btn page-arrow is-disabled" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span>Назад</span></span><% } %>
+
+          <div class="page-numbers">
+            <% for (let n = 1; n <= pages; n++) { %>
+              <% if (n === 1 || n === pages || Math.abs(n - page) <= 1) { %>
+                <a class="page-num<%= n === page ? ' is-current' : '' %>" href="<%= pageHref(n) %>"<%= n === page ? ' aria-current="page"' : '' %> aria-label="Сторінка <%= n %>"><%= n %></a>
+              <% } else if (n === page - 2 || n === page + 2) { %>
+                <span class="page-dots" aria-hidden="true">…</span>
+              <% } %>
+            <% } %>
+          </div>
+
+          <% if (page < pages) { %>
+            <a class="page-btn page-arrow" href="<%= pageHref(page + 1) %>" rel="next" aria-label="Наступна сторінка">
+              <span>Далі</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </a>
+          <% } else { %><span class="page-btn page-arrow is-disabled" aria-hidden="true"><span>Далі</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><% } %>
+        </nav>
+      <% } %>
+
+      <div class="archive-cta reveal">
+        <div>
+          <h2>Шукаєте конкретну історію чи прізвище?</h2>
+          <p>Скористайтеся пошуком по архіву або перегляньте всі публікації, упорядковані за темами.</p>
+        </div>
+        <a class="btn btn-gold" href="<%= u('/poshuk/') %>">
+          Пошук по архіву
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,51 @@
+<%- include('partials/head') %>
+<body class="<%= bodyClass %>">
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+        <a href="<%= u('/') %>">Головна</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Пошук</span>
+      </nav>
+      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Пошук по архіву</p>
+      <h1 class="page-title">Що ви шукаєте?</h1>
+      <form class="search-page-form" id="searchPageForm" action="<%= u('/poshuk/') %>" method="get" role="search">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <label class="sr-only" for="searchPageInput">Пошуковий запит</label>
+        <input id="searchPageInput" name="q" type="search" value="<%= q %>" placeholder="Наприклад: школа, храм, вулиця, хор, війна…" maxlength="80" autocomplete="off" autofocus>
+        <button class="btn btn-green" type="submit">Шукати</button>
+      </form>
+      <div class="search-suggestions">
+        <span>Популярні запити:</span>
+        <a class="chip chip-sm" data-search-chip="школа" href="<%= u('/poshuk/') %>?q=%D1%88%D0%BA%D0%BE%D0%BB%D0%B0">школа</a>
+        <a class="chip chip-sm" data-search-chip="храм" href="<%= u('/poshuk/') %>?q=%D1%85%D1%80%D0%B0%D0%BC">храм</a>
+        <a class="chip chip-sm" data-search-chip="вулиця" href="<%= u('/poshuk/') %>?q=%D0%B2%D1%83%D0%BB%D0%B8%D1%86%D1%8F">вулиця</a>
+        <a class="chip chip-sm" data-search-chip="хор" href="<%= u('/poshuk/') %>?q=%D1%85%D0%BE%D1%80">хор</a>
+        <a class="chip chip-sm" data-search-chip="війна" href="<%= u('/poshuk/') %>?q=%D0%B2%D1%96%D0%B9%D0%BD%D0%B0">війна</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section search-section">
+    <div class="container" id="searchResultsRoot" data-index-url="<%= u('/search-index.json') %>" data-logo-url="<%= u('/img/logo.svg') %>" data-stories-url="<%= u('/istories/') %>" data-search-url="<%= u('/poshuk/') %>">
+      <div class="search-help" id="searchHelpBlock">
+        <h2 class="section-title">Підказки для пошуку</h2>
+        <p>Пошук працює за заголовками, текстами публікацій, іменами авторів і назвами тем. Ось кілька тем, з яких можна почати:</p>
+        <div class="search-topics">
+          <% footerCategories.forEach(function (c) { %>
+            <a class="search-topic" href="<%= u('/tema/' + c.slug + '/') %>">
+              <span class="search-topic-icon"><%- include('partials/category-icon', { slug: c.slug }) %></span>
+              <span><strong><%= c.name %></strong><small><%= c.post_count %> <%= h.plural(c.post_count, 'публікація', 'публікації', 'публікацій') %></small></span>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+      <div id="searchDynamicResults" hidden></div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

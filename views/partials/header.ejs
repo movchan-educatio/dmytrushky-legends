@@ -1,0 +1,51 @@
+<%
+  const _p = (currentPath || '/').replace(/\/+$/, '') || '/';
+  const navItems = [
+    { href: u('/'), label: 'Головна', active: _p === '/' },
+    { href: u('/istories/'), label: 'Усі історії', active: _p === '/istories' || _p.startsWith('/tema/') },
+    { href: u('/svitlyny/'), label: 'Світлини', active: _p === '/svitlyny' || _p.startsWith('/svitlyny/') },
+    { href: u('/videos/'), label: 'Відео', active: _p === '/videos' || _p.startsWith('/videos/') },
+    { href: u('/pro-selo/'), label: 'Про село', active: _p === '/pro-selo' || _p.startsWith('/pro-selo/') }
+  ];
+%>
+<a class="skip-link" href="#main">Перейти до вмісту</a>
+<div class="top-ornament" aria-hidden="true"></div>
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="<%= u('/') %>" aria-label="<%= site.siteName %> — на головну">
+      <img class="brand-mark" src="<%= u('/img/logo.svg') %>" width="48" height="48" alt="">
+      <span class="brand-text">
+        <span class="brand-top">Історичні легенди</span>
+        <span class="brand-bottom">Дмитрушок</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" id="siteNav" aria-label="Головне меню">
+      <% navItems.forEach(function (item) { %>
+        <a class="nav-link<%= item.active ? ' is-active' : '' %>" href="<%= item.href %>"<%= item.active ? ' aria-current="page"' : '' %>><%= item.label %></a>
+      <% }); %>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="searchToggle" type="button" aria-label="Пошук по архіву" aria-expanded="false" aria-controls="searchDrawer">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      </button>
+      <a class="btn btn-green btn-sm header-cta" href="<%= u('/istories/') %>">Архів історій</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="search-drawer" id="searchDrawer" hidden>
+    <div class="container">
+      <form class="search-drawer-form" action="<%= u('/poshuk/') %>" method="get" role="search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <label class="sr-only" for="headerSearchInput">Пошук по архіву</label>
+        <input id="headerSearchInput" name="q" type="search" placeholder="Школа, храм, вулиця, прізвище…" value="<%= typeof q !== 'undefined' ? q : '' %>" maxlength="80" autocomplete="off">
+        <button class="btn btn-gold btn-sm" type="submit">Шукати</button>
+      </form>
+    </div>
+  </div>
+</header>
+<div class="nav-backdrop" id="navBackdrop" hidden></div>

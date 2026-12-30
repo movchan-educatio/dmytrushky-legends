@@ -1,0 +1,242 @@
+<%- include('partials/head', { pageTitle: 'Головна' }) %>
+<body class="<%= bodyClass %>">
+<%- include('partials/header') %>
+
+<main id="main">
+
+  <!-- Вступ -->
+  <section class="home-intro">
+    <div class="container intro-grid">
+      <div class="intro-copy reveal">
+        <p class="eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          с. Дмитрушки · Уманщина · Черкащина
+        </p>
+        <h1>Історія села, <em>розказана</em> його людьми</h1>
+      </div>
+      <div class="intro-aside reveal">
+        <p>Сайт-архів історії села Дмитрушки: історії, світлини та відео про школу і храм, вулиці й кутки, свята, долі та пам’ять односельців.</p>
+        <div class="intro-actions">
+          <a class="btn btn-green" href="<%= u('/istories/') %>">
+            Перейти до архіву
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="<%= u('/pro-selo/') %>">Про село та архів</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Головні історії -->
+  <% if (featured) { %>
+  <section class="hero" aria-label="Головні історії">
+    <div class="container">
+      <div class="hero-grid">
+        <article class="hero-main reveal">
+          <a class="hero-main-media" href="<%= u('/istoria/' + featured.slug + '/') %>" tabindex="-1" aria-hidden="true">
+            <img src="<%= u(featured.cover || featured.video_poster || '/img/og-default.jpg') %>" alt="" width="1200" height="900" fetchpriority="high">
+          </a>
+          <div class="hero-main-overlay">
+            <div class="hero-main-content">
+              <div class="hero-kicker">
+                <% if (featured.category_name) { %><span class="pill pill-gold"><%= featured.category_name %></span><% } %>
+                <span class="hero-date"><time datetime="<%= featured.published_at %>"><%= h.formatDate(featured.published_at) %></time></span>
+              </div>
+              <h2 class="hero-title"><a href="<%= u('/istoria/' + featured.slug + '/') %>"><%= featured.title %></a></h2>
+              <p class="hero-excerpt"><%= featured.excerpt %></p>
+              <a class="btn btn-gold" href="<%= u('/istoria/' + featured.slug + '/') %>">
+                Читати історію
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <div class="hero-side">
+          <% [heroBig, heroSmall1].filter(Boolean).forEach(function (hp) { %>
+            <article class="hero-side-card reveal">
+              <a class="hero-side-media" href="<%= u('/istoria/' + hp.slug + '/') %>" tabindex="-1" aria-hidden="true">
+                <img src="<%= u(hp.cover || hp.video_poster || '/img/og-default.jpg') %>" alt="" loading="eager" width="800" height="520">
+              </a>
+              <div class="hero-side-content">
+                <% if (hp.category_name) { %><span class="pill pill-paper"><%= hp.category_name %></span><% } %>
+                <h3 class="hero-side-title"><a href="<%= u('/istoria/' + hp.slug + '/') %>"><%= hp.title %></a></h3>
+                <p class="hero-side-meta">
+                  <span><%= h.formatDate(hp.published_at) %></span>
+                  <% if (hp.photo_count) { %><span class="dot" aria-hidden="true"></span><span><%= hp.photo_count %> <%= h.plural(hp.photo_count, 'світлина', 'світлини', 'світлин') %></span><% } %>
+                </p>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="hero-stats reveal">
+        <div class="stat"><strong><%= stats.posts %></strong><span>історій в архіві</span></div>
+        <div class="stat"><strong><%= stats.photos %></strong><span>світлин</span></div>
+        <div class="stat"><strong><%= stats.videos %></strong><span>відео</span></div>
+        <div class="stat"><strong><%= categories.length %></strong><span>тем</span></div>
+        <p class="hero-stats-note">Архів постійно поповнюється новими матеріалами про Дмитрушки. <a href="<%= u('/pro-selo/') %>">Про село та архів <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- Теми -->
+  <section class="section categories-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Навігація архівом</p>
+          <h2 class="section-title">Теми, про які пам’ятає село</h2>
+        </div>
+        <a class="link-more" href="<%= u('/istories/') %>">
+          Усі публікації
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="cat-grid">
+        <% categories.forEach(function (c, i) { %>
+          <a class="cat-card<%= i === 0 ? ' cat-card-wide' : '' %> reveal" href="<%= u('/tema/' + c.slug + '/') %>">
+            <span class="cat-icon"><%- include('partials/category-icon', { slug: c.slug }) %></span>
+            <span class="cat-body">
+              <span class="cat-name"><%= c.name %></span>
+              <span class="cat-desc"><%= c.description %></span>
+              <span class="cat-count"><%= c.post_count %> <%= h.plural(c.post_count, 'публікація', 'публікації', 'публікацій') %></span>
+            </span>
+            <span class="cat-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+            </span>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Нові публікації -->
+  <% if (latest.length) { %>
+  <section class="section latest-section section-tinted">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Нові публікації</p>
+          <h2 class="section-title">Свіжі сторінки архіву</h2>
+        </div>
+        <a class="link-more" href="<%= u('/istories/') %>">
+          Усі історії
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="post-grid">
+        <% latest.forEach(function (post) { %>
+          <%- include('partials/post-card', { post: post }) %>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- Світлини -->
+  <% if (galleryPreview.length) { %>
+  <section class="section gallery-preview-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Фотоархів</p>
+          <h2 class="section-title">Світлини, які оживляють спогади</h2>
+        </div>
+        <a class="link-more" href="<%= u('/svitlyny/') %>">
+          Усі <%= stats.photos %> світлин
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="mosaic">
+        <% galleryPreview.forEach(function (img, i) { %>
+          <a class="mosaic-item mosaic-<%= i + 1 %> reveal" href="<%= u(img.file) %>" data-lightbox data-full="<%= u(img.file) %>" data-thumb="<%= u(img.thumb) %>" data-title="<%= img.post_title %>" data-post="<%= u('/istoria/' + img.post_slug + '/') %>" aria-label="Відкрити світлину: <%= img.alt || img.post_title %>">
+            <img src="<%= u(img.thumb) %>" alt="<%= img.alt || img.caption || img.post_title %>" loading="lazy" decoding="async" width="640" height="480">
+            <span class="mosaic-overlay">
+              <span class="mosaic-cap"><%= img.category_name || 'Світлина' %></span>
+              <span class="mosaic-title"><%= img.post_title %></span>
+            </span>
+          </a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- Відео -->
+  <% if (videos.length) { %>
+  <section class="section videos-home-section section-tinted">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Відеоархів</p>
+          <h2 class="section-title">Рухома історія Дмитрушок</h2>
+        </div>
+        <a class="link-more" href="<%= u('/videos/') %>">
+          Усі відео
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="video-grid">
+        <% videos.forEach(function (v) { %>
+          <article class="video-card reveal">
+            <a class="video-card-media" href="<%= u('/istoria/' + v.post_slug + '/') %>" tabindex="-1" aria-hidden="true">
+              <% if (v.poster) { %>
+                <img src="<%= u(v.poster) %>" alt="" loading="lazy" decoding="async" width="960" height="540">
+              <% } else { %>
+                <span class="video-noposter"><img src="<%= u('/img/logo.svg') %>" width="54" height="54" alt=""></span>
+              <% } %>
+              <span class="video-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>
+              </span>
+              <% if (v.duration_ms) { %><span class="video-dur"><%= h.formatDuration(v.duration_ms) %></span><% } %>
+            </a>
+            <div class="video-card-body">
+              <p class="video-card-meta"><%= v.category_name %> · <%= h.formatDate(v.post_date) %></p>
+              <h3 class="video-card-title"><a href="<%= u('/istoria/' + v.post_slug + '/') %>"><%= v.post_title %></a></h3>
+              <p class="video-card-excerpt"><%= v.post_excerpt %></p>
+              <a class="link-more" href="<%= u('/istoria/' + v.post_slug + '/') %>">
+                Дивитися відео
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- Про проєкт -->
+  <section class="section about-band-section">
+    <div class="container">
+      <div class="about-band reveal">
+        <div class="about-band-copy">
+          <p class="eyebrow eyebrow-light"><span class="eyebrow-line" aria-hidden="true"></span>Про архів</p>
+          <h2 class="about-band-title">Пам’ять, збережена для нащадків</h2>
+          <p>«<%= site.siteName %>» — сайт-архів історії села Дмитрушки Уманського району Черкаської області. Тут зібрано й упорядковано спогади, архівні світлини, відео та документи про рідне село, щоб вони залишалися відкритими для всіх, хто цікавиться історією Уманщини.</p>
+          <div class="about-band-actions">
+            <a class="btn btn-gold" href="<%= u('/pro-selo/') %>">Про село та архів</a>
+            <a class="btn btn-outline-light" href="<%= u('/istories/') %>">Усі історії</a>
+          </div>
+        </div>
+        <blockquote class="about-quote">
+          <svg class="about-quote-mark" viewBox="0 0 40 32" width="40" height="32" aria-hidden="true"><path fill="currentColor" d="M0 32V20.8C0 8.8 5.9 1.9 17.6 0l2 4.6C13.3 6.3 10 10 9.7 16H17v16H0Zm22.4 0V20.8C22.4 8.8 28.3 1.9 40 0l2 4.6C35.7 6.3 32.4 10 32.1 16H39.4v16H22.4Z" transform="translate(0 -2)"/></svg>
+          <p>Історія села живе доти, доки бережуть її люди — у спогадах, світлинах, назвах вулиць і розповідях, які передаються з покоління в покоління.</p>
+          <footer>
+            <span class="about-quote-avatar" aria-hidden="true">ІЛ</span>
+            <span><strong><%= site.siteName %></strong><br>с. Дмитрушки · Уманщина</span>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,43 @@
+<%
+  const _rawCover = post.cover || post.video_poster || '';
+  const _cover = _rawCover ? u(_rawCover) : '';
+  const _href = u('/istoria/' + post.slug + '/');
+%>
+<article class="post-card reveal">
+  <a class="post-card-media<%= _cover ? '' : ' is-empty' %>" href="<%= _href %>" tabindex="-1" aria-hidden="true">
+    <% if (_cover) { %>
+      <img src="<%= _cover %>" alt="" loading="lazy" decoding="async" width="640" height="420">
+    <% } else { %>
+      <span class="post-card-placeholder">
+        <img src="<%= u('/img/logo.svg') %>" width="56" height="56" alt="">
+      </span>
+    <% } %>
+    <% if (post.category_name) { %><span class="post-card-cat"><%= post.category_name %></span><% } %>
+    <% if (post.video_count) { %>
+      <span class="post-card-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+      </span>
+    <% } %>
+  </a>
+  <div class="post-card-body">
+    <div class="post-card-meta">
+      <time datetime="<%= post.published_at %>"><%= h.formatDate(post.published_at) %></time>
+      <% if (post.photo_count) { %>
+        <span class="dot" aria-hidden="true"></span>
+        <span><%= post.photo_count %> <%= h.plural(post.photo_count, 'світлина', 'світлини', 'світлин') %></span>
+      <% } else if (post.video_count) { %>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Відео</span>
+      <% } %>
+    </div>
+    <h3 class="post-card-title"><a href="<%= _href %>"><%= post.title %></a></h3>
+    <p class="post-card-excerpt"><%= post.excerpt %></p>
+    <div class="post-card-foot">
+      <a class="link-more" href="<%= _href %>" aria-label="Читати історію: <%= post.title %>">
+        Читати історію
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+      <span class="post-card-read"><%= post.reading_minutes %> хв читання</span>
+    </div>
+  </div>
+</article>

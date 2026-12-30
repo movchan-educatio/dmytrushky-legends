@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Адмінпанель — <%= site.siteName %></title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#143528">
+  <link rel="icon" href="<%= u('/img/favicon.svg') %>" type="image/svg+xml">
+  <link rel="icon" href="<%= u('/img/favicon-32.png') %>" type="image/png" sizes="32x32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="<%= asset('/css/admin.css') %>">
+</head>
+<body class="admin-body">
+  <div id="adminApp">
+    <div class="admin-loading">
+      <div class="admin-spinner" aria-hidden="true"></div>
+      <p>Завантаження адмінпанелі…</p>
+    </div>
+  </div>
+  <noscript>
+    <div class="admin-simple">
+      <div class="admin-simple-card">
+        <h1>Потрібен JavaScript</h1>
+        <p>Для роботи адмінпанелі через GitHub увімкніть JavaScript у браузері.</p>
+      </div>
+    </div>
+  </noscript>
+  <script>
+    window.__ADMIN_CONFIG__ = <%- JSON.stringify(adminConfig).replace(/</g, '\\u003c') %>;
+  </script>
+  <script src="<%= asset('/js/admin-gh.js') %>" defer></script>
+</body>
+</html>

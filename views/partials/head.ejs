@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%
+    const _meta = Object.assign({
+      title: site.siteName,
+      description: '',
+      canonical: '',
+      image: '/img/og-default.jpg',
+      type: 'website',
+      noindex: false
+    }, locals.meta || {});
+    const _image = /^https?:\/\//i.test(_meta.image) ? _meta.image : abs(_meta.image);
+    const _url = _meta.canonical || abs(currentPath || '/');
+  %>
+  <title><%= _meta.title %></title>
+  <% if (_meta.description) { %><meta name="description" content="<%= _meta.description %>"><% } %>
+  <% if (_meta.noindex) { %>
+  <meta name="robots" content="noindex, follow">
+  <% } else { %>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <% } %>
+  <% if (_meta.canonical) { %><link rel="canonical" href="<%= _meta.canonical %>"><% } %>
+  <% if (_meta.prev) { %><link rel="prev" href="<%= _meta.prev %>"><% } %>
+  <% if (_meta.next) { %><link rel="next" href="<%= _meta.next %>"><% } %>
+
+  <meta name="theme-color" content="#1b4637">
+  <meta name="apple-mobile-web-app-title" content="Легенди Дмитрушок">
+  <meta name="application-name" content="<%= site.siteName %>">
+  <meta name="author" content="<%= _meta.author || ('Архів «' + site.siteName + '»') %>">
+  <meta name="site-base" content="<%= basePath %>">
+  <% if (site.googleVerification) { %><meta name="google-site-verification" content="<%= site.googleVerification %>"><% } %>
+
+  <!-- Open Graph -->
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="<%= site.siteName %>">
+  <meta property="og:type" content="<%= _meta.type || 'website' %>">
+  <meta property="og:title" content="<%= _meta.title %>">
+  <meta property="og:description" content="<%= _meta.description %>">
+  <meta property="og:url" content="<%= _url %>">
+  <meta property="og:image" content="<%= _image %>">
+  <% if (_image.endsWith('/img/og-default.jpg')) { %>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <% } %>
+  <meta property="og:image:alt" content="<%= _meta.imageAlt || site.siteName %>">
+  <% if (_meta.type === 'article') { %>
+  <% if (_meta.publishedTime) { %><meta property="article:published_time" content="<%= _meta.publishedTime %>"><% } %>
+  <% if (_meta.modifiedTime) { %><meta property="article:modified_time" content="<%= _meta.modifiedTime %>"><% } %>
+  <% if (_meta.section) { %><meta property="article:section" content="<%= _meta.section %>"><% } %>
+  <% if (_meta.author) { %><meta property="article:author" content="<%= _meta.author %>"><% } %>
+  <% } %>
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= _meta.title %>">
+  <meta name="twitter:description" content="<%= _meta.description %>">
+  <meta name="twitter:image" content="<%= _image %>">
+
+  <link rel="icon" href="<%= u('/img/favicon.svg') %>" type="image/svg+xml">
+  <link rel="icon" href="<%= u('/img/favicon-32.png') %>" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="<%= u('/img/apple-touch-icon.png') %>">
+  <link rel="manifest" href="<%= u('/manifest.webmanifest') %>">
+  <link rel="alternate" type="application/rss+xml" title="<%= site.siteName %> — стрічка" href="<%= abs('/rss.xml') %>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;0,7..72,800;1,7..72,500;1,7..72,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="<%= asset('/css/style.css') %>">
+  <% if (locals.adminCss) { %><link rel="stylesheet" href="<%= asset('/css/admin.css') %>"><% } %>
+
+  <% if (locals.schema && schema.length) { %>
+  <script type="application/ld+json"><%- h.jsonLd({ '@context': 'https://schema.org', '@graph': schema }) %></script>
+  <% } %>
+
+  <% if (site.googleAnalyticsId && !_meta.noindex) { %>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= site.googleAnalyticsId %>"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<%= site.googleAnalyticsId %>');</script>
+  <% } %>
+</head>

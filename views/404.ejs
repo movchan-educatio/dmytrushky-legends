@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<body class="page-error">
+<%- include('partials/header') %>
+<main id="main" class="error-main">
+  <div class="container error-wrap">
+    <div class="error-art" aria-hidden="true">
+      <span class="error-code">404</span>
+      <span class="error-ornament"></span>
+    </div>
+    <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Сторінку не знайдено</p>
+    <h1>Ця стежка заросла травою…</h1>
+    <p class="error-text">Можливо, сторінку переміщено або вона ніколи не існувала. Зазирніть до архіву історій або пошукайте за ключовим словом.</p>
+    <form class="error-search" action="<%= u('/poshuk/') %>" method="get" role="search">
+      <label class="sr-only" for="errorSearch">Пошук по архіву</label>
+      <input id="errorSearch" name="q" type="search" placeholder="Школа, храм, вулиця, хор…" maxlength="80">
+      <button class="btn btn-green" type="submit">Шукати</button>
+    </form>
+    <div class="error-actions">
+      <a class="btn btn-gold" href="<%= u('/') %>">На головну</a>
+      <a class="btn btn-ghost" href="<%= u('/istories/') %>">Усі історії</a>
+      <a class="btn btn-ghost" href="<%= u('/svitlyny/') %>">Світлини</a>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

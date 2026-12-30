@@ -1,0 +1,10 @@
+/* ==========================================================================
+   Історичні легенди Дмитрушок — публічні стилі (збірка)
+   ========================================================================== */
+@import url("parts/base.css");
+@import url("parts/header.css");
+@import url("parts/components.css");
+@import url("parts/home.css");
+@import url("parts/post.css");
+@import url("parts/pages.css");
+@import url("parts/responsive.css");

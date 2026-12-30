@@ -1,0 +1,278 @@
+<%- include('partials/head') %>
+<%
+  function initialsOf(name) {
+    const parts = String(name || 'Архів').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+    return parts.map(function (w) { return Array.from(w)[0].toUpperCase(); }).join('') || 'А';
+  }
+  const authorName = post.author_name || 'Архів села';
+  const authorInitials = initialsOf(authorName);
+%>
+<body class="<%= bodyClass %>">
+<%- include('partials/header') %>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+<main id="main">
+  <article class="post-article">
+    <header class="post-header">
+      <div class="container post-header-inner">
+        <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+          <a href="<%= u('/') %>">Головна</a>
+          <span aria-hidden="true">/</span>
+          <a href="<%= u('/istories/') %>">Усі історії</a>
+          <span aria-hidden="true">/</span>
+          <% if (post.category_slug) { %>
+            <a href="<%= u('/tema/' + post.category_slug + '/') %>"><%= post.category_name %></a>
+            <span aria-hidden="true">/</span>
+          <% } %>
+          <span aria-current="page"><%= post.title %></span>
+        </nav>
+
+        <div class="post-header-top">
+          <% if (post.category_slug) { %>
+            <a class="pill pill-green" href="<%= u('/tema/' + post.category_slug + '/') %>"><%= post.category_name %></a>
+          <% } %>
+          <span class="post-header-date">
+            <time datetime="<%= post.published_at %>"><%= h.formatDate(post.published_at) %></time>
+          </span>
+          <% if (post.featured) { %><span class="pill pill-gold">Обрана історія</span><% } %>
+        </div>
+
+        <h1 class="post-title"><%= post.title %></h1>
+        <% if (post.excerpt) { %><p class="post-lead"><%= post.excerpt %></p><% } %>
+
+        <div class="post-meta-row">
+          <div class="author-chip">
+            <span class="author-avatar" aria-hidden="true"><%= authorInitials %></span>
+            <span class="author-text">
+              <span class="author-label">Автор матеріалу</span>
+              <strong class="author-name"><%= authorName %></strong>
+            </span>
+          </div>
+          <div class="post-facts">
+            <span class="post-fact">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+              <%= post.reading_minutes %> хв читання
+            </span>
+            <% if (photos.length) { %>
+              <span class="post-fact">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-4.6-4.6L7 21"/></svg>
+                <%= photos.length %> <%= h.plural(photos.length, 'світлина', 'світлини', 'світлин') %>
+              </span>
+            <% } %>
+            <% if (videos.length) { %>
+              <span class="post-fact">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></svg>
+                <%= videos.length %> <%= h.plural(videos.length, 'відео', 'відео', 'відео') %>
+              </span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <% if (post.shared_author || post.source_url) { %>
+    <div class="container">
+      <div class="source-note">
+        <span class="source-note-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h9.5a3.5 3.5 0 0 1 3.5 3.5v9.5"/><path d="m13.5 15 3.5 3.5 3.5-3.5"/><path d="M4 5.5V19h9.5"/></svg>
+        </span>
+        <div class="source-note-body">
+          <p class="source-note-title">Першоджерело матеріалу</p>
+          <p class="source-note-text">
+            <% if (post.shared_author) { %>
+              Текст і світлини належать автору оригіналу —
+              <% if (post.shared_author_url) { %><a href="<%= post.shared_author_url %>" target="_blank" rel="noopener nofollow"><%= post.shared_author %></a><% } else { %><strong><%= post.shared_author %></strong><% } %>.
+            <% } %>
+            <% if (post.source_url) { %><a href="<%= post.source_url %>" target="_blank" rel="noopener nofollow">Переглянути першоджерело <span aria-hidden="true">↗</span></a><% } %>
+          </p>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <div class="container post-layout">
+      <div class="post-main">
+        <div class="prose">
+          <%- post.content_html %>
+        </div>
+
+        <% if (videos.length) { %>
+        <section class="post-videos" aria-labelledby="videoBlockTitle">
+          <div class="block-head">
+            <h2 class="block-title" id="videoBlockTitle"><span>Відео до історії</span></h2>
+          </div>
+          <div class="post-video-list">
+            <% videos.forEach(function (v) { %>
+              <% const isVertical = v.height && v.width && v.height > v.width; %>
+              <figure class="post-video<%= isVertical ? ' is-vertical' : '' %>">
+                <video controls preload="metadata" playsinline<% if (v.poster) { %> poster="<%= u(v.poster) %>"<% } %><% if (v.width) { %> width="<%= v.width %>"<% } %><% if (v.height) { %> height="<%= v.height %>"<% } %>>
+                  <source src="<%= u(v.file) %>" type="video/mp4">
+                  Ваш браузер не підтримує відтворення відео. <a href="<%= u(v.file) %>">Завантажити відео</a>.
+                </video>
+                <figcaption>
+                  <span><%= v.alt || ('Відео до публікації «' + post.title + '»') %></span>
+                  <% if (v.duration_ms) { %><span class="video-meta"><%= h.formatDuration(v.duration_ms) %></span><% } %>
+                </figcaption>
+              </figure>
+            <% }); %>
+          </div>
+        </section>
+        <% } %>
+
+        <% if (photos.length) { %>
+        <section class="post-gallery" aria-labelledby="galleryTitle">
+          <div class="block-head">
+            <h2 class="block-title" id="galleryTitle"><span>Світлини до історії</span></h2>
+            <span class="block-count"><%= photos.length %> <%= h.plural(photos.length, 'світлина', 'світлини', 'світлин') %></span>
+          </div>
+          <div class="photo-grid <%= photos.length === 1 ? 'photo-grid-single' : (photos.length === 2 ? 'photo-grid-pair' : 'photo-grid-many') %>">
+            <% photos.forEach(function (m, i) { %>
+              <figure class="photo-item reveal" style="--i: <%= Math.min(i, 8) %>">
+                <a href="<%= u(m.file) %>"
+                   data-lightbox
+                   data-full="<%= u(m.file) %>"
+                   data-thumb="<%= u(m.thumb) %>"
+                   data-title="<%= post.title %>"
+                   data-caption="<%= m.caption || '' %>"
+                   data-post="<%= u('/istoria/' + post.slug + '/') %>"
+                   aria-label="Відкрити світлину <%= i + 1 %> із <%= photos.length %> у збільшеному вигляді">
+                  <img src="<%= u(m.thumb) %>" alt="<%= m.alt || (post.title + ' — світлина ' + (i + 1)) %>" loading="lazy" decoding="async" width="<%= m.width || 640 %>" height="<%= m.height || 480 %>">
+                  <span class="photo-zoom" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/><path d="m20 20-3.6-3.6"/></svg>
+                  </span>
+                </a>
+                <% if (m.caption) { %><figcaption><%= m.caption %></figcaption><% } %>
+              </figure>
+            <% }); %>
+          </div>
+          <p class="gallery-hint">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            Натисніть на світлину, щоб роздивитися її зблизька. Гортайте стрілками клавіатури або свайпом.
+          </p>
+        </section>
+        <% } %>
+
+        <div class="post-share">
+          <span class="post-share-label">Поділитися цією історією:</span>
+          <button class="share-btn" type="button" data-copy-url="<%= pageUrl %>">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <span class="share-btn-text">Копіювати посилання</span>
+          </button>
+          <button class="share-btn" type="button" data-native-share data-share-title="<%= post.title %>" data-share-url="<%= pageUrl %>" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            <span>Надіслати</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="post-aside" aria-label="Додаткова інформація">
+        <div class="aside-card">
+          <h2 class="aside-title">Про цю історію</h2>
+          <dl class="fact-list">
+            <% if (post.category_slug) { %>
+            <div class="fact">
+              <dt>Тема</dt>
+              <dd><a href="<%= u('/tema/' + post.category_slug + '/') %>"><%= post.category_name %></a></dd>
+            </div>
+            <% } %>
+            <div class="fact">
+              <dt>Опубліковано</dt>
+              <dd><time datetime="<%= post.published_at %>"><%= h.formatDate(post.published_at) %></time></dd>
+            </div>
+            <div class="fact">
+              <dt>Автор</dt>
+              <dd>
+                <% if (post.author_url) { %>
+                  <a href="<%= post.author_url %>" target="_blank" rel="noopener nofollow"><%= authorName %> <span aria-hidden="true">↗</span></a>
+                <% } else { %><%= authorName %><% } %>
+              </dd>
+            </div>
+            <% if (post.shared_author) { %>
+            <div class="fact">
+              <dt>Автор оригіналу</dt>
+              <dd>
+                <% if (post.shared_author_url) { %>
+                  <a href="<%= post.shared_author_url %>" target="_blank" rel="noopener nofollow"><%= post.shared_author %> <span aria-hidden="true">↗</span></a>
+                <% } else { %><%= post.shared_author %><% } %>
+              </dd>
+            </div>
+            <% } %>
+            <% if (photos.length) { %>
+            <div class="fact">
+              <dt>Світлин</dt>
+              <dd><%= photos.length %></dd>
+            </div>
+            <% } %>
+            <% if (videos.length) { %>
+            <div class="fact">
+              <dt>Відео</dt>
+              <dd><%= videos.length %></dd>
+            </div>
+            <% } %>
+          </dl>
+          <% if (post.source_url) { %>
+            <a class="btn btn-outline-green btn-block" href="<%= post.source_url %>" target="_blank" rel="noopener nofollow">
+              Першоджерело <span aria-hidden="true">↗</span>
+            </a>
+          <% } %>
+        </div>
+
+        <div class="aside-card aside-quote">
+          <p class="aside-quote-text">«Історія — це не лише дати. Це люди, їхні голоси й світлини, які вони нам залишили».</p>
+          <a class="link-more" href="<%= u('/pro-selo/') %>">Про село та архів <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <% if (prevPost || nextPost) { %>
+  <nav class="post-nav" aria-label="Сусідні публікації">
+    <div class="container post-nav-grid">
+      <% if (prevPost) { %>
+        <a class="post-nav-card" href="<%= u('/istoria/' + prevPost.slug + '/') %>">
+          <span class="post-nav-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+            Новіша історія
+          </span>
+          <span class="post-nav-title"><%= prevPost.title %></span>
+          <span class="post-nav-date"><%= h.formatDate(prevPost.published_at) %></span>
+        </a>
+      <% } else { %><span class="post-nav-spacer"></span><% } %>
+      <% if (nextPost) { %>
+        <a class="post-nav-card is-next" href="<%= u('/istoria/' + nextPost.slug + '/') %>">
+          <span class="post-nav-label">
+            Старіша історія
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </span>
+          <span class="post-nav-title"><%= nextPost.title %></span>
+          <span class="post-nav-date"><%= h.formatDate(nextPost.published_at) %></span>
+        </a>
+      <% } %>
+    </div>
+  </nav>
+  <% } %>
+
+  <% if (related.length) { %>
+  <section class="section related-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Читати далі</p>
+          <h2 class="section-title">Інші історії з архіву</h2>
+        </div>
+        <a class="link-more" href="<%= u('/istories/') %>">
+          Усі історії
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="post-grid">
+        <% related.forEach(function (post) { %>
+          <%- include('partials/post-card', { post: post }) %>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>
