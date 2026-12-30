@@ -16,19 +16,18 @@
           <span aria-current="page">Усі історії</span>
         <% } %>
       </nav>
-      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><%= activeCategory ? 'Тема архіву' : 'Архів публікацій' %></p>
       <h1 class="page-title"><%= archiveTitle %></h1>
       <p class="page-lead"><%= archiveLead %></p>
       <div class="page-hero-meta">
-        <span><strong><%= posts.length %></strong> <%= h.plural(posts.length, 'публікація', 'публікації', 'публікацій') %></span>
+        <span><strong><%= posts.length %></strong> <%= h.plural(posts.length, 'запис', 'записи', 'записів') %></span>
         <% if (activeCategory) { %>
           <span class="dot" aria-hidden="true"></span>
           <a class="link-inline" href="<%= u('/istories/') %>">Показати всі теми</a>
         <% } else { %>
           <span class="dot" aria-hidden="true"></span>
-          <span><strong><%= stats.photos %></strong> світлин</span>
+          <span><%= stats.photos %> світлин</span>
           <span class="dot" aria-hidden="true"></span>
-          <span><strong><%= stats.videos %></strong> відео</span>
+          <span><%= stats.videos %> відео</span>
         <% } %>
       </div>
     </div>
@@ -55,23 +54,12 @@
         </div>
       <% } else { %>
         <div class="empty-state">
-          <img src="<%= u('/img/logo.svg') %>" width="56" height="56" alt="">
-          <h2>Тут поки що порожньо</h2>
-          <p>У цій темі ще немає опублікованих матеріалів. Зазирніть до інших розділів архіву.</p>
+          <img src="<%= u('/img/logo.svg') %>" width="48" height="48" alt="">
+          <h2>У цьому розділі ще немає записів</h2>
+          <p>Перегляньте інші теми архіву.</p>
           <a class="btn btn-green" href="<%= u('/istories/') %>">Усі історії</a>
         </div>
       <% } %>
-
-      <div class="archive-cta reveal">
-        <div>
-          <h2>Перегляньте також фотоархів Дмитрушок</h2>
-          <p>У галереї зібрано <%= stats.photos %> світлин із історії школи, храму, вулиць, свят і людей села.</p>
-        </div>
-        <a class="btn btn-gold" href="<%= u('/svitlyny/') %>">
-          Відкрити фотоархів
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
     </div>
   </section>
 </main>

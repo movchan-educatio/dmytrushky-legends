@@ -10,13 +10,12 @@
         <span aria-hidden="true">/</span>
         <span aria-current="page">Відео</span>
       </nav>
-      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Відеоархів</p>
-      <h1 class="page-title">Відео з історії села</h1>
-      <p class="page-lead">Дослідження учнів Дмитрушківського ліцею, свята та події села — відеоматеріали з архіву «<%= site.siteName %>».</p>
+      <h1 class="page-title">Відеозаписи</h1>
+      <p class="page-lead">Учнівські дослідження про історію села та події з життя Дмитрушок.</p>
       <div class="page-hero-meta">
-        <span><strong><%= videos.length %></strong> <%= h.plural(videos.length, 'відео', 'відео', 'відео') %> в архіві</span>
+        <span><strong><%= videos.length %></strong> відео в архіві</span>
         <span class="dot" aria-hidden="true"></span>
-        <a class="link-inline" href="<%= u('/svitlyny/') %>">Дивитися світлини</a>
+        <a class="link-inline" href="<%= u('/svitlyny/') %>">Перейти до світлин</a>
       </div>
     </div>
   </section>
@@ -27,7 +26,7 @@
         <div class="video-features">
           <% videos.forEach(function (v) { %>
             <% const isVertical = v.height && v.width && v.height > v.width; %>
-            <article class="video-feature reveal<%= isVertical ? ' is-vertical' : '' %>">
+            <article class="video-feature<%= isVertical ? ' is-vertical' : '' %>">
               <div class="video-feature-media">
                 <video controls preload="metadata" playsinline<% if (v.poster) { %> poster="<%= u(v.poster) %>"<% } %><% if (v.width) { %> width="<%= v.width %>"<% } %><% if (v.height) { %> height="<%= v.height %>"<% } %>>
                   <source src="<%= u(v.file) %>" type="video/mp4">
@@ -48,7 +47,6 @@
                   <% if (v.author_name) { %>
                   <div><dt>Автор</dt><dd><%= v.author_name %></dd></div>
                   <% } %>
-                  <div><dt>Формат</dt><dd><%= isVertical ? 'Вертикальне відео' : 'Горизонтальне відео' %></dd></div>
                 </dl>
                 <div class="video-feature-actions">
                   <a class="btn btn-green" href="<%= u('/istoria/' + v.post_slug + '/') %>">Читати історію до відео</a>
@@ -59,9 +57,9 @@
         </div>
       <% } else { %>
         <div class="empty-state">
-          <img src="<%= u('/img/logo.svg') %>" width="56" height="56" alt="">
-          <h2>Відео ще немає</h2>
-          <p>Щойно в архіві з’являться нові відеоматеріали, вони відобразяться тут.</p>
+          <img src="<%= u('/img/logo.svg') %>" width="48" height="48" alt="">
+          <h2>Відеозаписів ще немає</h2>
+          <p>Щойно з’являться нові відео, вони будуть тут.</p>
           <a class="btn btn-green" href="<%= u('/istories/') %>">Перейти до історій</a>
         </div>
       <% } %>

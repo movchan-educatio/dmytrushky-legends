@@ -263,8 +263,8 @@
         '<h3 class="post-card-title"><a href="' + escapeHtml(p.url) + '">' + escapeHtml(p.title) + '</a></h3>',
         '<p class="post-card-excerpt">' + escapeHtml(p.excerpt) + '</p>',
         '<div class="post-card-foot">',
-        '<a class="link-more" href="' + escapeHtml(p.url) + '" aria-label="Читати історію: ' + escapeHtml(p.title) + '">Читати історію <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>',
-        '<span class="post-card-read">' + escapeHtml(p.reading_minutes) + ' хв читання</span>',
+        '<a class="link-more" href="' + escapeHtml(p.url) + '" aria-label="Читати: ' + escapeHtml(p.title) + '">Читати <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>',
+        (p.author_name && p.author_name !== 'Архів села') ? '<span class="post-card-author">' + escapeHtml(p.author_name) + '</span>' : '',
         '</div></div></article>'
       ].join('');
     }
@@ -546,6 +546,26 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
+  });
+
+  /* ---------- Випадкова історія ---------- */
+  $$('[data-random-post]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var idxUrl = btn.getAttribute('data-random-post');
+      if (!idxUrl) return;
+      btn.disabled = true;
+      fetch(idxUrl)
+        .then(function (r) { return r.json(); })
+        .then(function (items) {
+          if (!Array.isArray(items) || !items.length) return;
+          var cur = window.location.pathname;
+          var pool = items.filter(function (it) { return it.url !== cur; });
+          if (!pool.length) pool = items;
+          var pick = pool[Math.floor(Math.random() * pool.length)];
+          if (pick && pick.url) window.location.href = pick.url;
+        })
+        .catch(function () { btn.disabled = false; });
+    });
   });
 
   /* ---------- Клік поза відкритим пошуком ---------- */

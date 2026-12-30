@@ -10,9 +10,8 @@
         <span aria-hidden="true">/</span>
         <span aria-current="page">Світлини</span>
       </nav>
-      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Фотоархів</p>
       <h1 class="page-title">Світлини Дмитрушок</h1>
-      <p class="page-lead">Обличчя односельців, шкільні роки, храм, вулиці й свята — <strong><%= total %></strong> <%= h.plural(total, 'світлина', 'світлини', 'світлин') %> з історії села Дмитрушки.</p>
+      <p class="page-lead">Шкільні роки, храм, вулиці, свята й обличчя односельців — усього <strong><%= total %></strong> <%= h.plural(total, 'світлина', 'світлини', 'світлин') %>.</p>
       <div class="page-hero-meta">
         <span>Сторінка <strong><%= page %></strong> з <strong><%= pages %></strong></span>
         <span class="dot" aria-hidden="true"></span>
@@ -37,7 +36,7 @@
                aria-label="Відкрити світлину: <%= m.alt || m.post_title %>">
               <img src="<%= u(m.thumb) %>" alt="<%= m.alt || m.post_title %>" loading="lazy" decoding="async" width="640" height="480">
               <span class="photo-zoom" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/><path d="m20 20-3.6-3.6"/></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6"/><path d="m20 20-3.6-3.6"/></svg>
               </span>
             </a>
             <figcaption class="gallery-card-info">
@@ -54,10 +53,10 @@
         <nav class="pagination" aria-label="Сторінки галереї">
           <% if (page > 1) { %>
             <a class="page-btn page-arrow" href="<%= pageHref(page - 1) %>" rel="prev" aria-label="Попередня сторінка">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
               <span>Назад</span>
             </a>
-          <% } else { %><span class="page-btn page-arrow is-disabled" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span>Назад</span></span><% } %>
+          <% } else { %><span class="page-btn page-arrow is-disabled" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span>Назад</span></span><% } %>
 
           <div class="page-numbers">
             <% for (let n = 1; n <= pages; n++) { %>
@@ -72,22 +71,11 @@
           <% if (page < pages) { %>
             <a class="page-btn page-arrow" href="<%= pageHref(page + 1) %>" rel="next" aria-label="Наступна сторінка">
               <span>Далі</span>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
             </a>
-          <% } else { %><span class="page-btn page-arrow is-disabled" aria-hidden="true"><span>Далі</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><% } %>
+          <% } else { %><span class="page-btn page-arrow is-disabled" aria-hidden="true"><span>Далі</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><% } %>
         </nav>
       <% } %>
-
-      <div class="archive-cta reveal">
-        <div>
-          <h2>Шукаєте конкретну історію чи прізвище?</h2>
-          <p>Скористайтеся пошуком по архіву або перегляньте всі публікації, упорядковані за темами.</p>
-        </div>
-        <a class="btn btn-gold" href="<%= u('/poshuk/') %>">
-          Пошук по архіву
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
     </div>
   </section>
 </main>

@@ -269,9 +269,23 @@ function build() {
   // 1. Головна сторінка
   const featured = publishedPosts.find((p) => p.featured) || publishedPosts[0] || null;
   const bySlug = (slug) => publishedPosts.find((p) => p.slug === slug) || null;
-  const sideCandidates = publishedPosts.filter((p) => !featured || p.id !== featured.id);
-  const heroBig = bySlug('khram-sviatykh-apostoliv-petra-i-pavla') || sideCandidates[0] || null;
-  const heroSmall1 = bySlug('istoriia-nashoi-shkoly-u-foto') || sideCandidates.find((p) => !heroBig || p.id !== heroBig.id) || null;
+  const usedHeroIds = new Set(featured ? [featured.id] : []);
+  function pickHero(preferredSlug) {
+    const pref = preferredSlug ? bySlug(preferredSlug) : null;
+    if (pref && !usedHeroIds.has(pref.id)) {
+      usedHeroIds.add(pref.id);
+      return pref;
+    }
+    const fallback = publishedPosts.find((p) => !usedHeroIds.has(p.id) && (p.cover || p.video_poster))
+      || publishedPosts.find((p) => !usedHeroIds.has(p.id))
+      || null;
+    if (fallback) usedHeroIds.add(fallback.id);
+    return fallback;
+  }
+  const heroBig = pickHero('khram-sviatykh-apostoliv-petra-i-pavla');
+  const heroSmall1 = pickHero('istoriia-nashoi-shkoly-u-foto');
+  const heroSmall2 = pickHero('dmytrushky-v-roky-okupatsii-ta-vyzvolennia');
+  const aboutHero = bySlug('khram-sviatykh-apostoliv-petra-i-pavla') || publishedPosts.find((p) => p.cover) || null;
   const latest = publishedPosts.filter((p) => !featured || p.id !== featured.id).slice(0, 6);
 
   writeOut('index.html', renderTemplate('index', {
@@ -306,6 +320,8 @@ function build() {
     videos: allVideos,
     heroBig,
     heroSmall1,
+    heroSmall2,
+    aboutHero,
     bodyClass: 'page-home'
   }));
 
@@ -540,7 +556,6 @@ function build() {
   }));
 
   // 7. Про село (/pro-selo/)
-  const aboutHero = bySlug('khram-sviatykh-apostoliv-petra-i-pavla') || publishedPosts.find((p) => p.cover) || null;
   writeOut('pro-selo/index.html', renderTemplate('about', {
     ...baseLocals('/pro-selo/', {
       title: `Про село Дмитрушки та архів — ${site.siteName}`,

@@ -1,23 +1,18 @@
 <footer class="site-footer">
-  <div class="footer-ornament" aria-hidden="true"></div>
   <div class="container footer-grid">
     <div class="footer-brand">
       <a class="brand brand-light" href="<%= u('/') %>" aria-label="<%= site.siteName %> — на головну">
-        <img class="brand-mark" src="<%= u('/img/logo.svg') %>" width="48" height="48" alt="">
+        <img class="brand-mark" src="<%= u('/img/logo.svg') %>" width="40" height="40" alt="">
         <span class="brand-text">
           <span class="brand-top">Історичні легенди</span>
           <span class="brand-bottom">Дмитрушок</span>
         </span>
       </a>
-      <p class="footer-about">Сайт-архів історії села Дмитрушки на Уманщині: спогади, світлини, відео та легенди рідного краю.</p>
-      <a class="btn btn-outline-light btn-sm" href="<%= u('/istories/') %>">
-        Перейти до архіву
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-      </a>
+      <p class="footer-about">Архів історії села Дмитрушки на Уманщині: спогади, старі й сучасні світлини, відео та розповіді про рідне село.</p>
     </div>
 
     <div class="footer-col">
-      <h2 class="footer-title">Теми архіву</h2>
+      <h2 class="footer-title">Теми</h2>
       <ul class="footer-list">
         <% (footerCategories || []).forEach(function (c) { %>
           <li><a href="<%= u('/tema/' + c.slug + '/') %>"><%= c.name %></a></li>
@@ -32,14 +27,14 @@
         <li><a href="<%= u('/istories/') %>">Усі історії</a></li>
         <li><a href="<%= u('/svitlyny/') %>">Світлини</a></li>
         <li><a href="<%= u('/videos/') %>">Відео</a></li>
-        <li><a href="<%= u('/pro-selo/') %>">Про село та архів</a></li>
+        <li><a href="<%= u('/pro-selo/') %>">Про село</a></li>
         <li><a href="<%= u('/poshuk/') %>">Пошук</a></li>
       </ul>
     </div>
 
     <div class="footer-col">
       <h2 class="footer-title">Про архів</h2>
-      <p class="footer-text">Тексти, світлини та відео збережено з повагою до їхніх авторів і пам’яті односельців.</p>
+      <p class="footer-text">Тексти, світлини та відео належать їхнім авторам і зібрані тут із повагою до пам’яті односельців.</p>
       <ul class="footer-list footer-list-mini">
         <li><a href="<%= u('/rss.xml') %>">RSS-стрічка</a></li>
         <li><a href="<%= u('/sitemap.xml') %>">Мапа сайту</a></li>
@@ -48,12 +43,12 @@
   </div>
 
   <div class="container footer-bottom">
-    <p>© <%= year %> «<%= site.siteName %>». Зроблено з любов’ю до рідного села.</p>
+    <p>© <%= year %> «<%= site.siteName %>»</p>
     <p class="footer-loc">с. Дмитрушки, Уманський район, Черкаська область</p>
   </div>
 </footer>
 <button class="to-top" id="toTop" type="button" aria-label="Повернутися догори" hidden>
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
 </button>
 <script src="<%= asset('/js/main.js') %>" defer></script>
 </body>
