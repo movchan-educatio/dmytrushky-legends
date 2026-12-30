@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="10" viewBox="0 0 48 10">
+  <rect width="48" height="10" fill="#183a2c"/>
+  <line x1="0" y1="1.2" x2="48" y2="1.2" stroke="#c89a45" stroke-width="0.8"/>
+  <line x1="0" y1="8.8" x2="48" y2="8.8" stroke="#c89a45" stroke-width="0.8"/>
+  <!-- Геометричний вишиваний мереживний кант як по краю іконки -->
+  <polygon points="8,5 11.2,2.4 14.4,5 11.2,7.6" fill="none" stroke="#e4be73" stroke-width="0.8"/>
+  <circle cx="11.2" cy="5" r="0.85" fill="#dca94f"/>
+  <circle cx="2" cy="5" r="0.8" fill="#c89a45"/>
+  <circle cx="20.4" cy="5" r="0.8" fill="#c89a45"/>
+  <polygon points="24,2.4 26.8,5 24,7.6 21.2,5" fill="#dca94f"/>
+  <circle cx="24" cy="5" r="0.9" fill="#183a2c"/>
+  <circle cx="27.6" cy="5" r="0.8" fill="#c89a45"/>
+  <polygon points="33.6,5 36.8,2.4 40,5 36.8,7.6" fill="none" stroke="#e4be73" stroke-width="0.8"/>
+  <circle cx="36.8" cy="5" r="0.85" fill="#dca94f"/>
+  <circle cx="46" cy="5" r="0.8" fill="#c89a45"/>
+</svg>

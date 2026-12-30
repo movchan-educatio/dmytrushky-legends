@@ -3,17 +3,32 @@
    ========================================================================== */
 
 .top-ornament {
-  height: 3px;
-  background: var(--green-deep);
+  height: 28px;
+  background-color: #183a2c;
+  background-image: url("../../img/ornament-top.svg");
+  background-repeat: repeat-x;
+  background-position: center top;
+  background-size: 240px 28px;
+  border-bottom: 1px solid #b88b3b;
 }
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 120;
-  background: rgba(246, 241, 231, .96);
-  border-bottom: 1px solid var(--line);
+  background: rgba(246, 241, 231, .97);
+  border-bottom: 0;
   transition: box-shadow .25s, background-color .25s;
+}
+.site-header::after {
+  content: '';
+  display: block;
+  height: 10px;
+  background-color: #183a2c;
+  background-image: url("../../img/ornament-trim.svg");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 48px 10px;
 }
 .site-header.is-scrolled {
   background: #f8f4eb;
@@ -179,7 +194,17 @@
   margin-top: 0;
   background: #172b22;
   color: rgba(246, 241, 231, .78);
-  border-top: 3px solid var(--ochre-dark);
+}
+.site-footer::before {
+  content: '';
+  display: block;
+  height: 24px;
+  background-color: #183a2c;
+  background-image: url("../../img/ornament-top.svg");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 206px 24px;
+  border-bottom: 1px solid rgba(200, 154, 69, .45);
 }
 .footer-grid {
   display: grid;

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="28" viewBox="0 0 240 28">
+  <rect width="240" height="28" fill="#183a2c"/>
+  <!-- Верхній і нижній тонкі золоті канти -->
+  <line x1="0" y1="2.5" x2="240" y2="2.5" stroke="#c89a45" stroke-width="0.9" opacity="0.9"/>
+  <line x1="0" y1="4.8" x2="240" y2="4.8" stroke="#e4be73" stroke-width="0.5" opacity="0.65"/>
+  <line x1="0" y1="23.2" x2="240" y2="23.2" stroke="#e4be73" stroke-width="0.5" opacity="0.65"/>
+  <line x1="0" y1="25.5" x2="240" y2="25.5" stroke="#c89a45" stroke-width="0.9" opacity="0.9"/>
+
+  <!-- Дрібні золоті намистини вздовж верхнього й нижнього краю -->
+  <g fill="#e6c37a" opacity="0.8">
+    <circle cx="10" cy="1.2" r="0.7"/><circle cx="30" cy="1.2" r="0.7"/><circle cx="50" cy="1.2" r="0.7"/>
+    <circle cx="70" cy="1.2" r="0.7"/><circle cx="90" cy="1.2" r="0.7"/><circle cx="110" cy="1.2" r="0.7"/>
+    <circle cx="130" cy="1.2" r="0.7"/><circle cx="150" cy="1.2" r="0.7"/><circle cx="170" cy="1.2" r="0.7"/>
+    <circle cx="190" cy="1.2" r="0.7"/><circle cx="210" cy="1.2" r="0.7"/><circle cx="230" cy="1.2" r="0.7"/>
+
+    <circle cx="10" cy="26.8" r="0.7"/><circle cx="30" cy="26.8" r="0.7"/><circle cx="50" cy="26.8" r="0.7"/>
+    <circle cx="70" cy="26.8" r="0.7"/><circle cx="90" cy="26.8" r="0.7"/><circle cx="110" cy="26.8" r="0.7"/>
+    <circle cx="130" cy="26.8" r="0.7"/><circle cx="150" cy="26.8" r="0.7"/><circle cx="170" cy="26.8" r="0.7"/>
+    <circle cx="190" cy="26.8" r="0.7"/><circle cx="210" cy="26.8" r="0.7"/><circle cx="230" cy="26.8" r="0.7"/>
+  </g>
+
+  <!-- Центральний вишиваний ромб-квадрат (як на зовнішньому кільці іконки) -->
+  <g transform="translate(120, 14)">
+    <rect x="-6.5" y="-6.5" width="13" height="13" fill="#183a2c" stroke="#dca94f" stroke-width="1.2"/>
+    <rect x="-4.2" y="-4.2" width="8.4" height="8.4" fill="none" stroke="#f0d394" stroke-width="0.7"/>
+    <polygon points="0,-3.4 3.4,0 0,3.4 -3.4,0" fill="#dca94f"/>
+    <circle cx="0" cy="0" r="1.2" fill="#183a2c"/>
+    <circle cx="-8.8" cy="0" r="1" fill="#e8c374"/>
+    <circle cx="8.8" cy="0" r="1" fill="#e8c374"/>
+  </g>
+
+  <!-- Розета-квітка на стику повторів (x=0 і x=240) -->
+  <g transform="translate(0, 14)" fill="#dca94f">
+    <ellipse cx="0" cy="-4.8" rx="1.2" ry="2.6"/>
+    <ellipse cx="0" cy="4.8" rx="1.2" ry="2.6"/>
+    <ellipse cx="4.8" cy="0" rx="2.6" ry="1.2"/>
+    <ellipse cx="-4.8" cy="0" rx="2.6" ry="1.2"/>
+    <ellipse cx="3.4" cy="-3.4" rx="1.1" ry="2.2" transform="rotate(45 3.4 -3.4)"/>
+    <ellipse cx="3.4" cy="3.4" rx="1.1" ry="2.2" transform="rotate(-45 3.4 3.4)"/>
+    <ellipse cx="-3.4" cy="-3.4" rx="1.1" ry="2.2" transform="rotate(-45 -3.4 -3.4)"/>
+    <ellipse cx="-3.4" cy="3.4" rx="1.1" ry="2.2" transform="rotate(45 -3.4 3.4)"/>
+    <circle cx="0" cy="0" r="1.7" fill="#f3d89c"/>
+  </g>
+  <g transform="translate(240, 14)" fill="#dca94f">
+    <ellipse cx="0" cy="-4.8" rx="1.2" ry="2.6"/>
+    <ellipse cx="0" cy="4.8" rx="1.2" ry="2.6"/>
+    <ellipse cx="-4.8" cy="0" rx="2.6" ry="1.2"/>
+    <ellipse cx="-3.4" cy="-3.4" rx="1.1" ry="2.2" transform="rotate(-45 -3.4 -3.4)"/>
+    <ellipse cx="-3.4" cy="3.4" rx="1.1" ry="2.2" transform="rotate(45 -3.4 3.4)"/>
+    <circle cx="0" cy="0" r="1.7" fill="#f3d89c"/>
+  </g>
+
+  <!-- Ліва гілка: колосок пшениці + дубове листя -->
+  <g fill="#d5a349" stroke="#f0d394" stroke-width="0.35">
+    <!-- Стебло зліва -->
+    <path d="M12 14 C32 14, 48 14, 108 14" fill="none" stroke="#c89742" stroke-width="0.9"/>
+    <!-- Колосок біля розети -->
+    <path d="M18 13.5 C21 9.5, 27 8.2, 31 9.8 C27.5 11.8, 22.5 12.6, 18 13.5 Z"/>
+    <path d="M18 14.5 C21 18.5, 27 19.8, 31 18.2 C27.5 16.2, 22.5 15.4, 18 14.5 Z"/>
+    <path d="M29 13.5 C32.5 9.2, 39 8, 43 9.8 C39 11.8, 34 12.6, 29 13.5 Z"/>
+    <path d="M29 14.5 C32.5 18.8, 39 20, 43 18.2 C39 16.2, 34 15.4, 29 14.5 Z"/>
+    <path d="M41 13.5 C44.5 9.5, 50.5 8.4, 54.5 10.1 C50.5 11.9, 45.5 12.7, 41 13.5 Z"/>
+    <path d="M41 14.5 C44.5 18.5, 50.5 19.6, 54.5 17.9 C50.5 16.1, 45.5 15.3, 41 14.5 Z"/>
+    <!-- Малий ромбик-роздільник -->
+    <polygon points="62,10.5 65.5,14 62,17.5 58.5,14" fill="#e8c374" stroke="none"/>
+    <circle cx="62" cy="14" r="1.1" fill="#183a2c" stroke="none"/>
+    <!-- Дубові листочки праворуч до центрального медальйона -->
+    <path d="M70 13.6 C73 8.5, 78 7.5, 81 10 C84 7.8, 89 8.5, 92 11 C95 9.2, 100 10.5, 102 13.4 C96 13.8, 76 13.8, 70 13.6 Z"/>
+    <path d="M70 14.4 C73 19.5, 78 20.5, 81 18 C84 20.2, 89 19.5, 92 17 C95 18.8, 100 17.5, 102 14.6 C96 14.2, 76 14.2, 70 14.4 Z"/>
+    <!-- Завитки -->
+    <circle cx="67.5" cy="9.5" r="0.9" fill="#f0d394" stroke="none"/>
+    <circle cx="67.5" cy="18.5" r="0.9" fill="#f0d394" stroke="none"/>
+  </g>
+
+  <!-- Права дзеркальна гілка: дубове листя + колосок пшениці -->
+  <g transform="translate(240, 0) scale(-1, 1)" fill="#d5a349" stroke="#f0d394" stroke-width="0.35">
+    <path d="M12 14 C32 14, 48 14, 108 14" fill="none" stroke="#c89742" stroke-width="0.9"/>
+    <path d="M18 13.5 C21 9.5, 27 8.2, 31 9.8 C27.5 11.8, 22.5 12.6, 18 13.5 Z"/>
+    <path d="M18 14.5 C21 18.5, 27 19.8, 31 18.2 C27.5 16.2, 22.5 15.4, 18 14.5 Z"/>
+    <path d="M29 13.5 C32.5 9.2, 39 8, 43 9.8 C39 11.8, 34 12.6, 29 13.5 Z"/>
+    <path d="M29 14.5 C32.5 18.8, 39 20, 43 18.2 C39 16.2, 34 15.4, 29 14.5 Z"/>
+    <path d="M41 13.5 C44.5 9.5, 50.5 8.4, 54.5 10.1 C50.5 11.9, 45.5 12.7, 41 13.5 Z"/>
+    <path d="M41 14.5 C44.5 18.5, 50.5 19.6, 54.5 17.9 C50.5 16.1, 45.5 15.3, 41 14.5 Z"/>
+    <polygon points="62,10.5 65.5,14 62,17.5 58.5,14" fill="#e8c374" stroke="none"/>
+    <circle cx="62" cy="14" r="1.1" fill="#183a2c" stroke="none"/>
+    <path d="M70 13.6 C73 8.5, 78 7.5, 81 10 C84 7.8, 89 8.5, 92 11 C95 9.2, 100 10.5, 102 13.4 C96 13.8, 76 13.8, 70 13.6 Z"/>
+    <path d="M70 14.4 C73 19.5, 78 20.5, 81 18 C84 20.2, 89 19.5, 92 17 C95 18.8, 100 17.5, 102 14.6 C96 14.2, 76 14.2, 70 14.4 Z"/>
+    <circle cx="67.5" cy="9.5" r="0.9" fill="#f0d394" stroke="none"/>
+    <circle cx="67.5" cy="18.5" r="0.9" fill="#f0d394" stroke="none"/>
+  </g>
+</svg>
